@@ -53,8 +53,8 @@ def handle_client(conn, addr):
 
         if message['Purpose']=='Client is signing in':
             print("client is signing in")
-            a=f'{message[1]}'
-            b=f'{message[2]}'
+            a=f'{message['Email']}'
+            b=f'{message['Password']}'
             value_to_search=a
             print(a)
             print(b)

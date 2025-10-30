@@ -201,7 +201,7 @@ label_si_4.setFont(QFont("Courier"))
 signinbutton=QPushButton("SIGN IN")
 
 
-signinbutton.clicked.connect(lambda: Authentication.onsigninbuttonclick(client,entryboxemail_1.text(),entryboxpassword_1.text()))
+signinbutton.clicked.connect(lambda: Authentication.onsigninbuttonclick(client,entryboxemail_1.text(),entryboxpassword_1.text(), label_si_4, SignInWindow))
 signinbutton.setStyleSheet(
 
     """
