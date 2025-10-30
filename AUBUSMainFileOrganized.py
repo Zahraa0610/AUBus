@@ -6,6 +6,7 @@ import socket
 import json
 import UI_buttons
 import Authentication
+import Registration
 
 """
 
@@ -298,45 +299,6 @@ REGISTER WINDOW
 
 RegisterWindow=QWidget()
 
-#REGISTER BUTTON
-def onregisterbuttonclick():
-
-    print("Step Two: Information entered, REGISTER button clicked.")
-
-    if entryboxpassword_2.text()!=entryboxconfirm.text():
-        label_r_4.setText("Password mismatch, try again")
-        print("Password entered was incorrect")
-
-    else:
-        message={'Purpose':'Client is registering','Email' : f'{entryboxemail_2.text()}','Password':f'{entryboxpassword_2.text()}'}
-        message=json.dumps(message)
-        client.send(message.encode('utf-8'))
-        print("Message sent")
-        label_r_4.setText("You have made an account successfully!")
-        #client.close()
-        print("Account made")
-        RegisterWindow.hide()
-        FirstLogIn(entryboxemail_2.text())
-
-registerbutton=QPushButton("REGISTER")
-registerbutton.setStyleSheet(
-
-    """
-
-    QPushButton {
-        background-color: lightpink;
-    }
-    QPushButton:hover {
-        background-color: pink;
-        color: white;
-    }
-    QPushButton:pressed {
-        background-color: pink;
-    }
-    """
-)
-registerbutton.clicked.connect(onregisterbuttonclick)
-
 #GOBACKBUTTON
 
 gobackbutton_r=QPushButton("<")
@@ -395,6 +357,29 @@ RegisterFrame.setStyleSheet(
     """
 )
 
+#REGISTER BUTTON
+
+
+registerbutton=QPushButton("REGISTER")
+registerbutton.setStyleSheet(
+
+    """
+
+    QPushButton {
+        background-color: lightpink;
+    }
+    QPushButton:hover {
+        background-color: pink;
+        color: white;
+    }
+    QPushButton:pressed {
+        background-color: pink;
+    }
+    """
+)
+registerbutton.clicked.connect(lambda: Registration.onregisterbuttonclick(client, entryboxpassword_2.text(), entryboxconfirm.text(), entryboxemail_2.text(), label_r_4, RegisterWindow))
+
+
 #ADDING WIDGETS TO REGISTER FRAME
 layout_reg_frame.addWidget(gobackbutton_r)
 layout_reg_frame.addWidget(label_r_1)
@@ -413,6 +398,7 @@ layout_reg_frame.addWidget(label_r_4)
 #REGISTER LAYOUT
 layout_register=QVBoxLayout() 
 layout_register.addWidget(RegisterFrame)
+
 
 
 #REGISTER WINDOW
