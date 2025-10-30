@@ -4,7 +4,8 @@ from PyQt5.QtCore import Qt
 import sys
 import socket
 import json
-import UI_buttons.py
+import UI_buttons
+import Authentication
 
 """
 
@@ -24,7 +25,7 @@ APPLICATION
 """
 
 app=QApplication(sys.argv)
-
+window=QWidget()
 
 
 """
@@ -180,6 +181,7 @@ AccountWindow=QWidget()
 SIGN IN WINDOW DEFINED BELOW
 
 """
+SignInWindow=QWidget()
 
 #WIDGETS ON SIGN IN PAGE
 
@@ -197,25 +199,9 @@ label_si_4.setFont(QFont("Courier"))
 
 #SIGN IN BUTTON
 signinbutton=QPushButton("SIGN IN")
-def onsigninbuttonclick():
 
-    message={'Purpose':'Client is signing in','Email:': f'{entryboxemail_1.text()}','Passord':f'{entryboxpassword_1.text()}'}
-    message=json.dumps(message)
-    client.send(message.encode('utf-8'))
-    response=client.recv(1024)
-    response=response.decode('utf-8')
 
-    if response=="Information correct":
-        label_si_4.setText("You have signed in successfully!")
-        SignInWindow.hide()
-        client.close()
-        openaccount(entryboxemail_1.text(),entryboxpassword_1.text())
-        
-    else:
-        label_si_4.setText("Password incorrect. Try again.")
-        onsigninbuttonclick()
-
-signinbutton.clicked.connect(onsigninbuttonclick)
+signinbutton.clicked.connect(lambda: Authentication.onsigninbuttonclick(client,entryboxemail_1.text(),entryboxpassword_1.text()))
 signinbutton.setStyleSheet(
 
     """
@@ -236,7 +222,7 @@ signinbutton.setStyleSheet(
 #GOBACKBUTTON
 
 gobackbutton_si=QPushButton("<")
-gobackbutton_si.clicked.connect(onClickGBB(SignInWindow, window))
+gobackbutton_si.clicked.connect(lambda: UI_buttons.onClickGBB(SignInWindow, window))
 gobackbutton_si.setMaximumSize(40, 40)
 gobackbutton_si.setStyleSheet(
     """
@@ -296,7 +282,6 @@ layout_sign_in=QVBoxLayout()
 layout_sign_in.addWidget(SignInFrame)
 
 #SIGN IN WINDOW
-SignInWindow=QWidget()
 SignInWindow.setWindowTitle("Sign in")
 SignInWindow.setGeometry(500,600,600,800)
 SignInWindow.setLayout(layout_sign_in)
@@ -310,6 +295,8 @@ SignInWindow.setLayout(layout_sign_in)
 REGISTER WINDOW
 
 """
+
+RegisterWindow=QWidget()
 
 #REGISTER BUTTON
 def onregisterbuttonclick():
@@ -353,7 +340,7 @@ registerbutton.clicked.connect(onregisterbuttonclick)
 #GOBACKBUTTON
 
 gobackbutton_r=QPushButton("<")
-gobackbutton_r.clicked.connect(onClickGBB(RegisterWindow, window))
+gobackbutton_r.clicked.connect(lambda: UI_buttons.onClickGBB(RegisterWindow, window))
 gobackbutton_r.setMaximumSize(40, 40)
 gobackbutton_r.setStyleSheet(
     """
@@ -429,7 +416,6 @@ layout_register.addWidget(RegisterFrame)
 
 
 #REGISTER WINDOW
-RegisterWindow=QWidget()
 RegisterWindow.setWindowTitle("Register")
 RegisterWindow.setGeometry(500,600,600,800)
 RegisterWindow.setLayout(layout_register)
@@ -539,7 +525,6 @@ layout_first_page.addWidget(WelcomeFrame)
 layout_first_page.addWidget(first_frame)
 
 #first window
-window=QWidget()
 window.setWindowTitle("Welcome!")
 window.setLayout(layout_first_page)
 window.setGeometry(500,600,600,800)
