@@ -1,6 +1,7 @@
 import json
+import AccountSetUp
 
-def onregisterbuttonclick(client, password, confirm, email, label, RegisterWindow):
+def onregisterbuttonclick(client, password, confirm, email, label, RegisterWindow, FirstLogInWindow):
 
     print("Step Two: Information entered, REGISTER button clicked.")
 
@@ -17,4 +18,4 @@ def onregisterbuttonclick(client, password, confirm, email, label, RegisterWindo
         #client.close()
         print("Account made")
         RegisterWindow.hide()
-        #FirstLogIn(entryboxemail_2.text())
+        AccountSetUp.FirstLogIn(FirstLogInWindow, email)

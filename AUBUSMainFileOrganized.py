@@ -7,6 +7,7 @@ import json
 import UI_buttons
 import Authentication
 import Registration
+import AccountSetUp
 
 """
 
@@ -35,82 +36,61 @@ FIRST TIME ACCOUNT WINDOW DEFINED BELOW
 
 """
 
+FirstLogInWindow=QWidget()
 
-def onDoneButtonClick(email,name,lastname):
-    print("done button has been clicked")
-    message={'Purpose':'Client is setting up account','Email':f'{email}', 'Name':f'{name}', 'LastName':f'{lastname}'}
-    message=json.dumps(message)
-    try:
-        client.send(message.encode('utf-8'))
-        print("Message sent:", message)
-    except Exception as e:
-        print("Error sending message:", e)
-    finally:
-        FirstLogInWindow.hide()
-        openaccount(email)
-        
-        print("Account being opened")
+#WIDGETS ON FIRST TIME LOG IN WINDOW
+
+label_a_1=QLabel()
+label_a_1.setText("Welcome to AUBUS. Fill out the information below: ")
+label_a_1.setFont(QFont("Apple Chancery", 40))
+
+label_a_name=QLabel("Enter your first name: ")
+entryboxname=QLineEdit()
+
+label_b_name=QLabel("Enter your last name: ")
+entryboxlastname=QLineEdit()
 
 
+#FIRST TIME SET UP ACCOUNT FRAME LAYOUT
+FTFLayout=QVBoxLayout()
+FTFLayout.addWidget(label_a_1)
 
-def FirstLogIn(email):
+#DONE BUTTON
+donebutton=QPushButton("DONE")
+donebutton.clicked.connect(lambda: AccountSetUp.onDoneButtonClick(email,entryboxname.text(),entryboxlastname.text()))
 
-    FirstLogInWindow.show()
-
-    #WIDGETS ON FIRST TIME LOG IN WINDOW
-
-    label_a_1=QLabel()
-    label_a_1.setText("Welcome to AUBUS. Fill out the information below: ")
-    label_a_1.setFont(QFont("Apple Chancery", 40))
-
-    label_a_name=QLabel("Enter your first name: ")
-    entryboxname=QLineEdit()
-
-    label_b_name=QLabel("Enter your last name: ")
-    entryboxlastname=QLineEdit()
-
-
-    #FIRST TIME SET UP ACCOUNT FRAME LAYOUT
-    FTFLayout=QVBoxLayout()
-    FTFLayout.addWidget(label_a_1)
-
-    #DONE BUTTON
-    donebutton=QPushButton("DONE")
-    donebutton.clicked.connect(lambda: onDoneButtonClick(email,entryboxname.text(),entryboxlastname.text()))
-
-    #ADDING WIDGETS TO ACCOUNT FRAME LAYOUT
-    FTFLayout.addWidget(label_a_1)
-    FTFLayout.addWidget(label_a_name)
-    FTFLayout.addWidget(entryboxname)
-    FTFLayout.addWidget(label_b_name)
-    FTFLayout.addWidget(entryboxlastname)
-    FTFLayout.addWidget(donebutton)
+#ADDING WIDGETS TO ACCOUNT FRAME LAYOUT
+FTFLayout.addWidget(label_a_1)
+FTFLayout.addWidget(label_a_name)
+FTFLayout.addWidget(entryboxname)
+FTFLayout.addWidget(label_b_name)
+FTFLayout.addWidget(entryboxlastname)
+FTFLayout.addWidget(donebutton)
 
 
-    #FIRST TIME SET UP ACCOUNT FRAME
-    FirstTimeFrame=QFrame()
-    FirstTimeFrame.setLayout(FTFLayout)
-    FirstTimeFrame.setStyleSheet( """
+#FIRST TIME SET UP ACCOUNT FRAME
+FirstTimeFrame=QFrame()
+FirstTimeFrame.setLayout(FTFLayout)
+FirstTimeFrame.setStyleSheet( """
 
-        QFrame{
+    QFrame{
 
-            background-color:#fde9df;
-            padding:10px;
+        background-color:#fde9df;
+        padding:10px;
 
 
-        }
+    }
 
-        """)
+    """)
 
-    #FIRST TIME LAYOUT
-    FirstTimeLayout=QVBoxLayout()
-    FirstTimeLayout.addWidget(FirstTimeFrame)
+#FIRST TIME LAYOUT
+FirstTimeLayout=QVBoxLayout()
+FirstTimeLayout.addWidget(FirstTimeFrame)
 
-    FirstLogInWindow.setLayout(FirstTimeLayout)
+FirstLogInWindow.setLayout(FirstTimeLayout)
 
 
 #FIRST TIME LOG IN WINDOW
-FirstLogInWindow=QWidget()
 FirstLogInWindow.setWindowTitle("Welcome!")
 FirstLogInWindow.setGeometry(500,600,600,800)
 
@@ -377,7 +357,7 @@ registerbutton.setStyleSheet(
     }
     """
 )
-registerbutton.clicked.connect(lambda: Registration.onregisterbuttonclick(client, entryboxpassword_2.text(), entryboxconfirm.text(), entryboxemail_2.text(), label_r_4, RegisterWindow))
+registerbutton.clicked.connect(lambda: Registration.onregisterbuttonclick(client, entryboxpassword_2.text(), entryboxconfirm.text(), entryboxemail_2.text(), label_r_4, RegisterWindow, FirstLogInWindow))
 
 
 #ADDING WIDGETS TO REGISTER FRAME
