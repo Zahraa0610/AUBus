@@ -1,4 +1,5 @@
 from typing import Any, Dict
+from dataclasses import dataclass
 
 class Ride:
     def __init__(self,
@@ -74,5 +75,11 @@ class Booking :
             xp=int(d["XP"]),
             money=float(d["Money"])
         )
+    
+class filterParameters:
+    origin:str
+    destination: str
+    time: str
+    rating: float
+    sortby : str
 
-        
