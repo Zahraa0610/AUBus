@@ -35,9 +35,44 @@ class Ride:
             distination=d["Destination"],
             date=d["Date"],
             time=d["Time"],
-            total_seats=d["TotalSeats"],
-            seats_available=d["SeatsAvailable"],
-            price=d["Price"],
-            driver_rating=d["DriverRating"]
+            total_seats=int(d["TotalSeats"]),
+            seats_available=int(d["SeatsAvailable"]),
+            price=float(d["Price"]),
+            driver_rating=float(d.get("DriverRating", 0))
             )
+class Booking :
+    def __init__(self,
+                 booking_id: str,
+                 ride_id:str,
+                 passenger_email:str,
+                 status:str, #accepted or rejected options
+                 requested_seats: int,
+                 solo:int, #if i want to book the ride exclusively (no one else can book the car) (0/1)
+                 paid_by_xp: int, # whether paid by xp or not (0/1)
+                 xp: int,
+                 money: float #in LBP nedaam l eemle l watanye 
+                 ):
+        self.booking_id=booking_id
+        self.ride_id=ride_id
+        self.passenger_email=passenger_email
+        self.status=status
+        self.requested_seats=requested_seats
+        self.solo=solo
+        self.paid_by_xp=paid_by_xp
+        self.xp=xp
+        self.money=money
+    
+    def booking_dict(d: Dict[str,Any])->"Booking":
+        return Booking(
+            booking_id=d["BookingId"],
+            ride_id=d["RideID"],
+            passenger_id=d["PassengerId"],
+            status=d["Status"],
+            requested_seats=int(d["RequestedSeats"]),
+            solo=int(d["Solo"]),
+            paid_by_xp=int(d["PaidByXP"]),
+            xp=int(d["XP"]),
+            money=float(d["Money"])
+        )
+
         
