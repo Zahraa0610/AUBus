@@ -6,16 +6,22 @@ import socket
 import json
 import UI_buttons
 import SignInPage
+import RegisterPage
+import MainClient
+import AccountSetUpPage
 #import Authentication
 #import Registration
 #import AccountSetUp
 
 class MainPage(QWidget):
+
     def __init__(self):
         super().__init__()
 
-        self.SignInWindow=SignInPage.SignInPage(self)
-        self.RegisterInWindow=QWidget()
+        self.client=MainClient.Client()
+
+        self.SignInWindow=SignInPage.SignInPage(self, self.client)
+        self.RegisterWindow=RegisterPage.RegisterPage(self, self.client, )
 
         #sign in button
         self.SignInButton=QPushButton("Sign in")

@@ -11,7 +11,7 @@ import Authentication
 
 class SignInPage(QWidget):
 
-    def __init__(self, window):
+    def __init__(self, window, client):
 
         super().__init__()
 
@@ -33,7 +33,7 @@ class SignInPage(QWidget):
         self.signinbutton=QPushButton("SIGN IN")
 
 
-        self.signinbutton.clicked.connect(lambda: Authentication.onsigninbuttonclick(client,entryboxemail_1.text(),entryboxpassword_1.text(), label_si_4, SignInWindow))
+        self.signinbutton.clicked.connect(lambda: client.onsigninbuttonclick(self.entryboxemail_1.text(),self.entryboxpassword_1.text(), self.label_si_4, self))
         self.signinbutton.setStyleSheet(
 
             """
