@@ -38,61 +38,65 @@ FIRST TIME ACCOUNT WINDOW DEFINED BELOW
 
 FirstLogInWindow=QWidget()
 
-#WIDGETS ON FIRST TIME LOG IN WINDOW
+def FirstLogIn(FirstLogInWindow, email):
+    
+    FirstLogInWindow.show()
 
-label_a_1=QLabel()
-label_a_1.setText("Welcome to AUBUS. Fill out the information below: ")
-label_a_1.setFont(QFont("Apple Chancery", 40))
+    #WIDGETS ON FIRST TIME LOG IN WINDOW
 
-label_a_name=QLabel("Enter your first name: ")
-entryboxname=QLineEdit()
+    label_a_1=QLabel()
+    label_a_1.setText("Welcome to AUBUS. Fill out the information below: ")
+    label_a_1.setFont(QFont("Apple Chancery", 40))
 
-label_b_name=QLabel("Enter your last name: ")
-entryboxlastname=QLineEdit()
+    label_a_name=QLabel("Enter your first name: ")
+    entryboxname=QLineEdit()
 
-
-#FIRST TIME SET UP ACCOUNT FRAME LAYOUT
-FTFLayout=QVBoxLayout()
-FTFLayout.addWidget(label_a_1)
-
-#DONE BUTTON
-donebutton=QPushButton("DONE")
-donebutton.clicked.connect(lambda: AccountSetUp.onDoneButtonClick(email,entryboxname.text(),entryboxlastname.text()))
-
-#ADDING WIDGETS TO ACCOUNT FRAME LAYOUT
-FTFLayout.addWidget(label_a_1)
-FTFLayout.addWidget(label_a_name)
-FTFLayout.addWidget(entryboxname)
-FTFLayout.addWidget(label_b_name)
-FTFLayout.addWidget(entryboxlastname)
-FTFLayout.addWidget(donebutton)
+    label_b_name=QLabel("Enter your last name: ")
+    entryboxlastname=QLineEdit()
 
 
-#FIRST TIME SET UP ACCOUNT FRAME
-FirstTimeFrame=QFrame()
-FirstTimeFrame.setLayout(FTFLayout)
-FirstTimeFrame.setStyleSheet( """
+    #FIRST TIME SET UP ACCOUNT FRAME LAYOUT
+    FTFLayout=QVBoxLayout()
+    FTFLayout.addWidget(label_a_1)
 
-    QFrame{
+    #DONE BUTTON
+    donebutton=QPushButton("DONE")
+    donebutton.clicked.connect(lambda: AccountSetUp.onDoneButtonClick(email,entryboxname.text(),entryboxlastname.text()))
 
-        background-color:#fde9df;
-        padding:10px;
-
-
-    }
-
-    """)
-
-#FIRST TIME LAYOUT
-FirstTimeLayout=QVBoxLayout()
-FirstTimeLayout.addWidget(FirstTimeFrame)
-
-FirstLogInWindow.setLayout(FirstTimeLayout)
+    #ADDING WIDGETS TO ACCOUNT FRAME LAYOUT
+    FTFLayout.addWidget(label_a_1)
+    FTFLayout.addWidget(label_a_name)
+    FTFLayout.addWidget(entryboxname)
+    FTFLayout.addWidget(label_b_name)
+    FTFLayout.addWidget(entryboxlastname)
+    FTFLayout.addWidget(donebutton)
 
 
-#FIRST TIME LOG IN WINDOW
-FirstLogInWindow.setWindowTitle("Welcome!")
-FirstLogInWindow.setGeometry(500,600,600,800)
+    #FIRST TIME SET UP ACCOUNT FRAME
+    FirstTimeFrame=QFrame()
+    FirstTimeFrame.setLayout(FTFLayout)
+    FirstTimeFrame.setStyleSheet( """
+
+        QFrame{
+
+            background-color:#fde9df;
+            padding:10px;
+
+
+        }
+
+        """)
+
+    #FIRST TIME LAYOUT
+    FirstTimeLayout=QVBoxLayout()
+    FirstTimeLayout.addWidget(FirstTimeFrame)
+
+    FirstLogInWindow.setLayout(FirstTimeLayout)
+
+
+    #FIRST TIME LOG IN WINDOW
+    FirstLogInWindow.setWindowTitle("Welcome!")
+    FirstLogInWindow.setGeometry(500,600,600,800)
 
 
 

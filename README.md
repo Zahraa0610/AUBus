@@ -25,8 +25,7 @@ October 31, 2025
         - last name
         - short about me
 
-* when you request a seat
-    * you may request to be alone in the car
+
 
 
 """
