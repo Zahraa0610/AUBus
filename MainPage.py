@@ -58,7 +58,7 @@ class MainPage(QWidget):
                 color: white;
             }
             QPushButton:pressed {
-                background-color: darkpink;
+                background-color: pink;
             }
             """
         )

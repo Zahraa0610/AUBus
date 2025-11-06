@@ -5,7 +5,7 @@ import json
 
 server=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-server.bind((socket.gethostbyname(socket.gethostname()), 9999))
+server.bind((socket.gethostbyname('localhost'), 5008))
 
 server.listen()
 

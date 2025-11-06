@@ -6,7 +6,7 @@ class Client():
 
     def __init__(self):
         self.client=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        server_address=(socket.gethostbyname(socket.gethostname()), 9999)
+        server_address=(socket.gethostbyname('localhost'), 5008)
         self.client.connect(server_address)
 
 

@@ -72,11 +72,12 @@ class AccountSetUpPage(QWidget):
 
             """)
 
-        
+        """
         #enable scrolling
         scroll=QScrollArea()
         scroll.setWidgetResizable(True) 
         scroll_layout=QVBoxLayout()
+        """
 
         
         #DRIVER SPECIFIC QUESTIONS
