@@ -13,6 +13,9 @@ db=sqlite3.connect('aubus_database', check_same_thread=False)
 cursor=db.cursor()
 #cursor.execute("""CREATE TABLE users (Email TEXT NOT NULL, Password TEXT NOT NULL)""") #in this table we store emails and passwords
 #cursor.execute("""CREATE TABLE usersbyname(Email TEXT NOT NULL, FirstName TEXT NOT NULL, LastName TEXT NOT NULL)""") #in this table we're mapping emails to real names
+#cursor.execute("""CREATE TABLE drivers(Email TEXT NOT NULL, FirstName TEXT NOT NULL, LastName TEXT NOT NULL)""")
+#cursor.execute("""CREATE TABLE driverschedules(Email TEXT NOT NULL, MondayArrival TEXT NOT NULL, MondayDeparture TEXT NOT NULL, TuesdayArrival TEXT NOT NULL, TuesdayDeparture TEXT NOT NULL, WednesdayArrival TEXT NOT NULL, WednesdayDeparture TEXT NOT NULL, ThursdayArrival TEXT NOT NULL, ThursdayDeparture TEXT NOT NULL, FridayArrival TEXT NOT NULL, FridayDeparture TEXT NOT NULL)""")
+#cursor.execute("""CREATE TABLE accountinfo(Email TEXT NOT NULL, Area TEXT NOT NULL, AboutMe TEXT NOT NULL)""")
 #db.commit()
 #db.close()
 
@@ -45,6 +48,7 @@ def handle_client(conn, addr):
         cursor=db.cursor()
 
         message=conn.recv(1024)
+        message=message.decode('utf-8')
         message=json.loads(message)
         print(message)
         print(message['Purpose'])
@@ -69,7 +73,6 @@ def handle_client(conn, addr):
             if realpassword==b:
                 conn.send("Information correct".encode('utf-8'))
                 print("correct info detected")
-                db.close()
             else:
                 conn.send(("Password incorrect!").encode('utf-8'))
 
@@ -81,27 +84,71 @@ def handle_client(conn, addr):
             db.commit()
             print_table(cursor, "users")
 
-        elif message['Purpose']=='Client is setting up account':
+        elif message['Purpose']=='Account set up':
             a=f'{message['Email']}' #the email
             b=f'{message['Name']}'
-            c=f'{message['LastName']}'
+            c=f'{message['Last name']}'
+            d=f'{message['Area']}'
+            e=f'{message['About me']}'
+            print(a,b,c,d,e)
+            isdriver=f'{message['Driver']}'
             print(a,b,c)
             cursor.execute("INSERT INTO usersbyname values(?,?,?)",(a,b,c))
+            print("inserted names")
+            cursor.execute("""INSERT INTO accountinfo (Email, Area, AboutMe) values(?, ?, ?)""", (a, d, e))
+            print("inserted account info")
+            if isdriver=='Yes':
+                cursor.execute("""INSERT INTO drivers (Email, FirstName, LastName) values(?, ?, ?)""", (a, b, c))
+                print("inserted into drivers")
             db.commit()
             print_table(cursor,"usersbyname")
+            print_table(cursor,"accountinfo")
             print("values saved")
             print("set up done")
 
-        elif message['Purpose']=='Fetch name':
-            #db=sqlite3.connect('aubus_database', check_same_thread=False)
-            cursor.execute("""SELECT FirstName FROM usersbyname WHERE Email = :val""", {"val": message['Email']})
-            answer=cursor.fetchone()
-            conn.send(answer[0].encode('utf-8'))
-        
+        elif message['Purpose']=='Request':
+            
+            if message['Request type']=='First name':
+                #db=sqlite3.connect('aubus_database', check_same_thread=False)
+                print(message)
+                cursor.execute("""SELECT FirstName FROM usersbyname WHERE Email = :val""", {"val": message['Email']})
+                answer=cursor.fetchone()
+                conn.send(answer[0].encode('utf-8'))
+
+            elif message['Request type']=='Last name':
+                cursor.execute("""SELECT LastName FROM usersbyname WHERE Email = :val""", {"val": message['Email']})
+                answer=cursor.fetchone()
+                conn.send(answer[0].encode('utf-8'))
+
+        elif message['Purpose']=='Edit schedule':
+
+            cursor.execute("""
+                INSERT INTO driverschedules (
+                    Email,
+                    MondayArrival, MondayDeparture,
+                    TuesdayArrival, TuesdayDeparture,
+                    WednesdayArrival, WednesdayDeparture,
+                    ThursdayArrival, ThursdayDeparture,
+                    FridayArrival, FridayDeparture
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    Email,
+                    Schedule["Monday"][0], Schedule["Monday"][1],
+                    Schedule["Tuesday"][0], Schedule["Tuesday"][1],
+                    Schedule["Wednesday"][0], Schedule["Wednesday"][1],
+                    Schedule["Thursday"][0], Schedule["Thursday"][1],
+                    Schedule["Friday"][0], Schedule["Friday"][1]
+                ))
+
+    db.commit()        
     db.close()
 
 
 while True:
+    print_table(cursor, "users")
+    print_table(cursor, "usersbyname")
     conn, addr=server.accept()
     thread=threading.Thread(target = handle_client, args=(conn,addr))
     thread.start()
+
+

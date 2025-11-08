@@ -1,0 +1,98 @@
+from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QLineEdit, QTextEdit, QPushButton, QComboBox, QSpinBox, QTabWidget, QFrame
+from PyQt5.QtGui import QFont
+from PyQt5.QtCore import Qt
+import sys
+import socket
+import json
+import UI_buttons
+
+class AccountGeneral(QWidget):
+
+    def __init__(self, client, email):
+
+        super().__init__()
+
+        self.client=client
+
+        self.frame=QFrame()
+        self.frame.setStyleSheet("""
+
+            QFrame{
+
+                background-color:#fadad9;
+                padding:10px;
+
+
+            }
+
+        """)
+        
+        self.layout=QVBoxLayout()
+        self.layout.addWidget(self.frame)
+
+        self.frame_layout=QVBoxLayout()
+
+
+        self.label=QLabel(f"Welcome back, {self.client.request_first_name(email).decode('utf-8')}!")
+
+        self.driver_button=QPushButton("DRIVER")
+        self.driver_button.setStyleSheet(
+            """
+
+            QPushButton {
+                background-color: lightpink;
+                color: black;
+            }
+            QPushButton:hover {
+                background-color: pink;
+                color: white;
+            }
+            QPushButton:pressed {
+                background-color: pink;
+            }
+            """
+        )
+
+
+        self.passenger_button=QPushButton("PASSENGER")
+        self.passenger_button.setStyleSheet(
+            """
+
+            QPushButton {
+                background-color: lightpink;
+                color: black;
+            }
+            QPushButton:hover {
+                background-color: pink;
+                color: white;
+            }
+            QPushButton:pressed {
+                background-color: pink;
+            }
+            """
+        )
+
+        self.frame.setLayout(self.frame_layout)
+
+        self.frame_layout.addWidget(self.label)
+        self.frame_layout.addWidget(self.passenger_button)
+        self.frame_layout.addWidget(self.driver_button)
+
+        self.setWindowTitle("Hello again!")
+        self.setGeometry(500,600,600,800)
+        self.setLayout(self.layout)
+    
+    
+    """
+    def on_passenger_button_click():
+        #open Zahraa's code
+
+    def on_driver_button_click():
+
+        if user.isDriver():
+            #open mira's code
+
+        else:
+
+    """
+

@@ -1,5 +1,7 @@
 import socket
 import json
+import AccountGeneral
+import User
 
 
 class Client():
@@ -8,7 +10,6 @@ class Client():
         self.client=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         server_address=(socket.gethostbyname('localhost'), 5008)
         self.client.connect(server_address)
-
 
     def onsigninbuttonclick(self,email,password,label,SignInWindow):
         message={'Purpose':'Client is signing in','Email': f'{email}','Password':f'{password}'}
@@ -23,6 +24,10 @@ class Client():
             print("yay!")
             label.setText("You have signed in successfully!")
             SignInWindow.hide()
+            self.account=AccountGeneral.AccountGeneral(self,email)
+            self.account.show()
+            print("in general account window")
+
             #openaccount(entryboxemail_1.text(),entryboxpassword_1.text())
             
         else:
@@ -49,7 +54,7 @@ class Client():
             RegisterWindow.hide()
             FirstLogInWindow.show()
 
-    def onDoneButtonClick(FirstLogInWindow,email,name,lastname):
+    def onPassengerDoneButtonClick(self,FirstLogInWindow,email,name,lastname):
         print("done button has been clicked")
         message={'Purpose':'Client is setting up account','Email':f'{email}', 'Name':f'{name}', 'LastName':f'{lastname}'}
         message=json.dumps(message)
@@ -60,23 +65,40 @@ class Client():
             print("Error sending message:", e)
         finally:
             FirstLogInWindow.hide()
-            #openaccount(email)
+            account.show()
             
             print("Account being opened")
 
-    def setEmail(self, email):
-        self.email=email
+    def setSchedule(self,email, schedule):
+        message=schedule
+        message['Purpose']='Edit schedule'
+        message=json.dumps(message)
+        self.client.send(message.encode('utf-8'))
 
-    def getEmail(self):
-        return self.email
 
-    def setPassword(self,password):
-        self.password=password
-    
-    def getPassword(self):
-        return self.password
 
-    def setSIW(self, SignInWindow):
-        self.SignInWindow=SignInWindow
+    def onDriverDoneButtonClick(self,email,name,lastname,area,aboutme):
+        message={'Purpose':'Account set up', 'Email': f'{email}', 'Name':f'{name}', 'Last name':f'{lastname}', 'Area':f'{area}', 'About me':f'{aboutme}', 'Driver':'Yes'}
+        message=json.dumps(message)
+        print(message)
+        self.client.send(message.encode('utf-8'))
+
+    def request_first_name(self,email):
+
+        message={'Purpose':'Request', 'Request type':'First name', 'Email':f'{email}'}
+        message=json.dumps(message)
+        print(message)
+        self.client.send(message.encode('utf-8'))
+        first_name=self.client.recv(1024)
+        return first_name
+
+    def request_last_name(self, email):
+
+        message={'Purpose':'Request', 'Request type':'Last name', 'Email':f'{email}'}
+        message=json.dumps(message)
+        self.client.send(message.encode('utf-8'))
+        last_name=client.recv(1024)
+        return last_name
+
 
     

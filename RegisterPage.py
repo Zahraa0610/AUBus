@@ -17,6 +17,8 @@ class RegisterPage(QWidget):
 
         super().__init__()
 
+        self.client=client
+
         #GOBACKBUTTON
 
         self.gobackbutton_r=QPushButton("<")
@@ -54,7 +56,7 @@ class RegisterPage(QWidget):
         self.label_r_4=QLabel("...")
         self.label_r_4.setFont(QFont("Courier"))
 
-        self.setUpWindow=AccountSetUpPage.AccountSetUpPage(self.entryboxemail_2)
+        self.setUpWindow=AccountSetUpPage.AccountSetUpPage(self.client,self.entryboxemail_2)
 
         #LAYOUT OF REGISTER FRAME
         self.layout_reg_frame=QVBoxLayout()
