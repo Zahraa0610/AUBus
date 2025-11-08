@@ -129,7 +129,7 @@ class AccountSetUpPage(QWidget):
         self.donebutton_2.clicked.connect(lambda: MainClient.Client.onDriverDoneButtonClick(self.client,email,self.entryboxname.text(),self.entryboxlastname.text(), self.area_drop_down_2.currentText(), self.entryboxaboutme.text()))
 
 
-       
+
         self.DriverFrame=QFrame()
         self.DriverFrame.setLayout(self.DriverFrameLayout)
         self.DriverFrame.setStyleSheet("""
@@ -183,15 +183,3 @@ class AccountSetUpPage(QWidget):
 
     def onScheduleButtonClick(self):
         self.ScheduleEditWindow.show()
-
-
-
-
-
-
-
-
-
-
-
-

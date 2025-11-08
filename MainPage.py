@@ -1,5 +1,5 @@
-from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QLineEdit, QTextEdit, QPushButton, QComboBox, QSpinBox, QTabWidget, QFrame
-from PyQt5.QtGui import QFont
+from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QLineEdit, QTextEdit, QPushButton, QComboBox, QSpinBox, QTabWidget, QFrame, QSpacerItem, QGraphicsDropShadowEffect
+from PyQt5.QtGui import QFont, QColor
 from PyQt5.QtCore import Qt
 import sys
 import socket
@@ -9,9 +9,6 @@ import SignInPage
 import RegisterPage
 import MainClient
 import AccountSetUpPage
-#import Authentication
-#import Registration
-#import AccountSetUp
 
 class MainPage(QWidget):
 
@@ -24,7 +21,7 @@ class MainPage(QWidget):
         self.RegisterWindow=RegisterPage.RegisterPage(self, self.client, )
 
         #sign in button
-        self.SignInButton=QPushButton("Sign in")
+        self.SignInButton=QPushButton("sign in")
         self.SignInButton.setStyleSheet(
             """
 
@@ -40,12 +37,13 @@ class MainPage(QWidget):
             }
             """
         )
-        self.SignInButton.setGeometry(10, 10, 10, 10)
+        self.SignInButton.setFixedSize(500, 50)
         self.SignInButton.clicked.connect(lambda: UI_buttons.onSignInClick(self, self.SignInWindow))
+        self.SignInButton.setFont(QFont('Bodoni 72 Smallcaps',20))
 
 
         #register button
-        self.RegisterButton=QPushButton("Register")
+        self.RegisterButton=QPushButton("register")
         self.RegisterButton.setStyleSheet(
             """
 
@@ -62,15 +60,27 @@ class MainPage(QWidget):
             }
             """
         )
-        self.RegisterButton.setGeometry(10, 10, 10, 10)
         self.RegisterButton.clicked.connect(lambda: UI_buttons.onRegisterClick(self, self.RegisterWindow))
-
+        self.RegisterButton.setFixedSize(500, 50)
+        self.RegisterButton.setFont(QFont('Bodoni 72 Smallcaps',20))
 
         #first label
-        self.first_label=QLabel("WELCOME TO AUBUS")
+        self.first_label=QLabel("Welcome to")
         self.first_label.setAlignment(Qt.AlignCenter)
-        self.first_label.setFont(QFont('Times New Roman', 40))
-        self.first_label.move(500,10)
+        self.first_label.setFont(QFont('Savoye LET', 50))
+
+        """
+        shadow=QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(8)
+        shadow.setOffset(3, 3) 
+        shadow.setColor(QColor(0, 0, 0, 160))  
+        self.first_label.setGraphicsEffect(shadow)
+        """
+        self.first_label_2=QLabel("AUBUS")
+        self.first_label_2.move(500,10)
+        self.first_label_2.setFont(QFont('Academy Engraved LET', 80))
+
+        
 
         #layout of the frame
         self.layout_wel_frame=QVBoxLayout() 
@@ -79,25 +89,43 @@ class MainPage(QWidget):
                 """
 
                     QFrame{
-                        background-color:#fde9df;
+                        background-color: #fde9df;
                         border: 2px solid #555;
                         border-radius: 8px;
                         border-color: #fde9df
                     }
                 """
         )
-        self.WelcomeFrame.setLayout(self.layout_wel_frame)
-        self.layout_wel_frame.addSpacing(150)
-        self.layout_wel_frame.addWidget(self.first_label, alignment=Qt.AlignTop | Qt.AlignHCenter)
-        self.layout_wel_frame.addSpacing(50)
-        self.layout_wel_frame.addWidget(self.SignInButton,alignment=Qt.AlignVCenter)
-        self.layout_wel_frame.addSpacing(-20)
-        self.layout_wel_frame.addWidget(self.RegisterButton,alignment=Qt.AlignVCenter)
+        
 
+
+        self.WelcomeFrame.setLayout(self.layout_wel_frame)
+        self.label_container = QWidget()
+        self.label_layout = QVBoxLayout(self.label_container)
+        self.label_layout.setSpacing(2)
+        self.label_layout.addStretch(5)
+        self.label_layout.setContentsMargins(0, 0, 0, 0)
+        self.label_layout.addWidget(self.first_label, alignment=Qt.AlignHCenter)
+        self.label_layout.addSpacing(2)
+        self.label_layout.addWidget(self.first_label_2, alignment=Qt.AlignHCenter)
+        self.layout_wel_frame.addWidget(self.label_container)
+
+        self.layout_wel_frame.addSpacing(200)
+
+        self.button_container = QWidget()
+        self.button_layout = QVBoxLayout()
+        self.button_layout.setContentsMargins(0, 0, 0, 0)
+        self.button_layout.setSpacing(20)  # tiny gap between buttons
+        self.button_layout.addWidget(self.SignInButton)
+        self.button_layout.addWidget(self.RegisterButton)
+        self.button_container.setLayout(self.button_layout)
+        self.layout_wel_frame.addWidget(self.button_container, alignment=Qt.AlignHCenter)
+        self.layout_wel_frame.addSpacing(100)
 
         #layout of the first page
         self.layout_first_page=QVBoxLayout() 
         self.layout_first_page.addWidget(self.WelcomeFrame)
+        self.layout_first_page.setSpacing(2)
 
         #first window
         self.setWindowTitle("Welcome!")

@@ -5,9 +5,7 @@ import sys
 import socket
 import json
 import UI_buttons
-import Authentication
-#import Registration
-#import AccountSetUp
+
 
 class SignInPage(QWidget):
 
