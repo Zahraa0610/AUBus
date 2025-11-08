@@ -69,7 +69,7 @@ class Client():
             
             print("Account being opened")
 
-    def setSchedule(self,email, schedule):
+    def updateSchedule(self,email, schedule):
         message=schedule
         message['Purpose']='Edit schedule'
         message=json.dumps(message)

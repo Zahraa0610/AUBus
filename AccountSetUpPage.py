@@ -10,14 +10,14 @@ import ScheduleEditting
 
 class AccountSetUpPage(QWidget):
 
-    def __init__(self, client, email):
+    def __init__(self, client, emailwidget):
 
         super().__init__()
         
-        self.email=email
+        self.emailwidget=emailwidget
         self.client=client
 
-        self.ScheduleEditWindow=ScheduleEditting.Schedule(self.email)
+        self.ScheduleEditWindow=ScheduleEditting.Schedule(self.client,self.emailwidget.text())
 
 
         #BEGINNING
@@ -27,6 +27,7 @@ class AccountSetUpPage(QWidget):
 
         self.label_driver=QLabel("Can you serve as a driver?")
         self.driver_yes_or_no=QComboBox()
+        self.driver_yes_or_no.setPlaceholderText(" ")
         self.driver_yes_or_no.addItem("No :(")
         self.driver_yes_or_no.addItem("Yes!")
         self.driver_yes_or_no.currentIndexChanged.connect(self.selection_made)
@@ -83,7 +84,7 @@ class AccountSetUpPage(QWidget):
 
         #DONE BUTTON
         self.donebutton_1=QPushButton("DONE")
-        self.donebutton_1.clicked.connect(lambda: MainClient.onPassengerDoneButtonClick(self,email,entryboxname.text(),entryboxlastname.text(),))
+        self.donebutton_1.clicked.connect(lambda: MainClient.onPassengerDoneButtonClick(self,emailwidget.text(),entryboxname.text(),entryboxlastname.text(),))
 
 
         #ADDING WIDGETS TO FRAME LAYOUT
@@ -96,12 +97,11 @@ class AccountSetUpPage(QWidget):
         self.passengerlayout.addWidget(self.donebutton_1)
 
 
-        """
-        #enable scrolling
-        scroll=QScrollArea()
-        scroll.setWidgetResizable(True) 
-        scroll_layout=QVBoxLayout()
-        """
+
+
+
+
+
 
         
         #CAN BE A DRIVER
@@ -126,7 +126,7 @@ class AccountSetUpPage(QWidget):
 
         #DONE BUTTON
         self.donebutton_2=QPushButton("DONE")
-        self.donebutton_2.clicked.connect(lambda: MainClient.Client.onDriverDoneButtonClick(self.client,email,self.entryboxname.text(),self.entryboxlastname.text(), self.area_drop_down_2.currentText(), self.entryboxaboutme.text()))
+        self.donebutton_2.clicked.connect(lambda: MainClient.Client.onDriverDoneButtonClick(self.client,self.emailwidget.text(),self.entryboxname_2.text(),self.entryboxlastname_2.text(), self.area_drop_down_2.currentText(), self.entryboxaboutme.text()))
 
 
 

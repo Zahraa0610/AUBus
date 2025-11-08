@@ -5,22 +5,40 @@ import sys
 import socket
 import json
 import UI_buttons
+import MainClient
 
 
 class Schedule(QWidget):
 
-    def __init__(self, email):
+    def __init__(self, client, email):
         super().__init__()
+
 
         self.ScheduleFrame=QFrame()
         self.SFL=QVBoxLayout()
         self.ScheduleFrame.setLayout(self.SFL)
+        self.ScheduleFrame.setStyleSheet("""
+
+                QFrame{
+                
+                        background-color: #fde9df;
+                        border: 2px solid #555;
+                        border-radius: 8px;
+                        border-color: #fde9df
+                
+                }
+        
+        """)
+
         self.layout=QVBoxLayout()
         self.layout.addWidget(self.ScheduleFrame)
 
         self.label_d1=QLabel("Fill out the following according to your commuting times to and from AUB:")
+        self.label_d1.setFont(QFont('Courier', 25))
 
         self.label_1=QLabel("Going to AUB: ")
+        self.label_1.setFont(QFont('Courier', 20))
+
         self.monday=QLabel("Monday: ")
         self.mondaycombo=QComboBox()
         self.mondaycombo.addItems(["7:00AM --> 8:00AM", "8:00AM --> 9:00AM", "9:00AM --> 10AM", "10AM --> 11AM", "11AM --> 12PM", "12PM --> 1PM" ,"1PM --> 2PM",
@@ -49,6 +67,7 @@ class Schedule(QWidget):
 
 
         self.label_d2=QLabel("Leaving AUB: ")
+        self.label_d2.setFont(QFont('Courier', 20))
         self.monday2=QLabel("Monday: ")
         self.mondaycombo2=QComboBox()
         self.mondaycombo2.addItems(["7:00AM --> 8:00AM", "8:00AM --> 9:00AM", "9:00AM --> 10AM", "10AM --> 11AM", "11AM --> 12PM", "12PM --> 1PM" ,"1PM --> 2PM",
@@ -76,7 +95,8 @@ class Schedule(QWidget):
 "2PM --> 3PM","3PM --> 4PM", "4PM --> 5PM", "5PM --> 6PM","6PM --> 7PM"])
 
         self.savechanges=QPushButton("Save changes...")
-        self.savechanges.clicked.connect(lambda: MainClient.updateSchedule(email))
+        self.savechanges.clicked.connect(self.times_chosen())
+        #client.updateSchedule(email)
 
         self.SFL.addWidget(self.label_d1)
 
@@ -106,18 +126,22 @@ class Schedule(QWidget):
         self.SFL.addWidget(self.friday2)
         self.SFL.addWidget(self.fridaycombo2)
 
+        self.SFL.addWidget(self.savechanges)
 
-        def times_chosen(self, index):
-            monday_arrival=self.mondaycombo.currentText()
-            tuesday_arrival=self.tuesdaycombo.currentText()
-            wednesday_arrival=self.wednesdaycombo.currentText()
-            thursday_arrival=self.thursdaycombo.currentText()
-            friday_arrival=self.fridaycombo.currentText()
-            monday_departure=self.mondaycombo2.currentText()
-            tuesday_departure=self.tuesdaycombo2.currentText()
-            wednesday_arrival=self.wednesdaycombo2.currentText()
-            thursday_departure=self.thursdaycombo2.currentText()
-            friday_departure=self.fridaycombo2.currentText()
+        self.setLayout(self.layout)
 
-            Schedule={'Monday':f'({monday_arrival},{monday_departure})', 'Tuesday':f'({tuesday_arrival},{tuesday_departure})', 'Wednesday':f'({wednesday_arrival},{wednesday_departure})', 'Thursday':f'({thursday_arrival},{thursday_departure})', 'Friday':f'({friday_arrival},{friday_departure})'}
-            MainClient.setSchedule(email, Schedule)
+
+    def times_chosen(self):
+        monday_arrival=self.mondaycombo.currentText()
+        tuesday_arrival=self.tuesdaycombo.currentText()
+        wednesday_arrival=self.wednesdaycombo.currentText()
+        thursday_arrival=self.thursdaycombo.currentText()
+        friday_arrival=self.fridaycombo.currentText()
+        monday_departure=self.mondaycombo2.currentText()
+        tuesday_departure=self.tuesdaycombo2.currentText()
+        wednesday_arrival=self.wednesdaycombo2.currentText()
+        thursday_departure=self.thursdaycombo2.currentText()
+        friday_departure=self.fridaycombo2.currentText()
+
+        Schedule={'Monday':f'({monday_arrival},{monday_departure})', 'Tuesday':f'({tuesday_arrival},{tuesday_departure})', 'Wednesday':f'({wednesday_arrival},{wednesday_departure})', 'Thursday':f'({thursday_arrival},{thursday_departure})', 'Friday':f'({friday_arrival},{friday_departure})'}
+        client.updateSchedule(email, Schedule)
