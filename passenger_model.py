@@ -79,6 +79,7 @@ class Booking :
 class filterParameters:
     origin:str
     destination: str
+    Date: str
     time: str
     rating: float
     sortby : str
