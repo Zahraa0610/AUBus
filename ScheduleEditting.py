@@ -139,7 +139,7 @@ class Schedule(QWidget):
         friday_arrival=self.fridaycombo.currentText()
         monday_departure=self.mondaycombo2.currentText()
         tuesday_departure=self.tuesdaycombo2.currentText()
-        wednesday_arrival=self.wednesdaycombo2.currentText()
+        wednesday_departure=self.wednesdaycombo2.currentText()
         thursday_departure=self.thursdaycombo2.currentText()
         friday_departure=self.fridaycombo2.currentText()
 
