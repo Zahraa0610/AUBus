@@ -1,5 +1,6 @@
+from PyQt5 import QtGui
 from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QLineEdit, QTextEdit, QPushButton, QComboBox, QSpinBox, QTabWidget, QFrame, QSpacerItem, QGraphicsDropShadowEffect
-from PyQt5.QtGui import QFont, QColor
+from PyQt5.QtGui import QFont, QColor, QPixmap
 from PyQt5.QtCore import Qt
 import sys
 import socket
@@ -69,13 +70,7 @@ class MainPage(QWidget):
         self.first_label.setAlignment(Qt.AlignCenter)
         self.first_label.setFont(QFont('Savoye LET', 50))
 
-        """
-        shadow=QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(8)
-        shadow.setOffset(3, 3) 
-        shadow.setColor(QColor(0, 0, 0, 160))  
-        self.first_label.setGraphicsEffect(shadow)
-        """
+
         self.first_label_2=QLabel("AUBUS")
         self.first_label_2.move(500,10)
         self.first_label_2.setFont(QFont('Academy Engraved LET', 80))
@@ -110,7 +105,20 @@ class MainPage(QWidget):
         self.label_layout.addWidget(self.first_label_2, alignment=Qt.AlignHCenter)
         self.layout_wel_frame.addWidget(self.label_container)
 
-        self.layout_wel_frame.addSpacing(200)
+        #self.layout_wel_frame.addSpacing(50)
+        # Create a QLabel
+        label = QLabel(self)
+
+        # Load and set image
+        pixmap = QPixmap("logo.png")
+        pixmap = pixmap.scaled(300, 500, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        label.setPixmap(pixmap)
+
+        # Optional: resize label to fit the image
+        label.setScaledContents(True)
+        self.layout_wel_frame.addWidget(label, alignment=Qt.AlignCenter)
+        self.layout_wel_frame.setStretch(0, 1)   # space above
+        self.layout_wel_frame.setStretch(2, 1)
 
         self.button_container = QWidget()
         self.button_layout = QVBoxLayout()
