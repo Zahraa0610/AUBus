@@ -5,7 +5,6 @@ from PyQt5.QtWidgets import QSizePolicy #this is to help me resize the frames or
 import sys
 from RatingStars import RatingStars
 from weatherWidget import WeatherWidget
-from AccountGeneral import AccountGeneral
 import UI_buttons
 
 
