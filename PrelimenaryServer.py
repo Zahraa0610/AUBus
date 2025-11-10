@@ -21,10 +21,6 @@ cursor=db.cursor()
 """
 def print_table(cursor, table_name):
     """
-    Prints the contents of a table with column names.
-    
-    :param cursor: sqlite3 cursor object
-    :param table_name: name of the table to print
     """
     #cursor.execute(f"SELECT * FROM {table_name}")
     rows = cursor.fetchall()
