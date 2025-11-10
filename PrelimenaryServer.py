@@ -5,7 +5,7 @@ import json
 
 server=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-server.bind((socket.gethostbyname('localhost'), 5008))
+server.bind((socket.gethostbyname('localhost'), 8005))
 
 server.listen()
 
@@ -58,9 +58,14 @@ def handle_client(conn, addr):
 
         elif message['Purpose']=='Client is registering':
             a=f'{message['Email']}'
-            b=f'{message['Password']}'
-            cursor.execute("INSERT INTO users values(?, ?)", (a, b))
-            db.commit()
+            if a[5:18]!="@mail.aub.edu":
+                print(a[5:18])
+                conn.send("Invalid email! Please enter an AUB email.".encode('utf-8'))
+            else:
+                conn.send("All good!".encode('utf-8'))
+                b=f'{message['Password']}'
+                cursor.execute("INSERT INTO users values(?, ?)", (a, b))
+                db.commit()
             #print_table(cursor, "users")
 
         elif message['Purpose']=='Account set up':
@@ -76,7 +81,7 @@ def handle_client(conn, addr):
             print("inserted names")
             cursor.execute("""INSERT INTO accountinfo (Email, Area, AboutMe) values(?, ?, ?)""", (a, d, e))
             print("inserted account info")
-            if isdriver=='Yes':
+            if message['Driver']=='Yes':
                 cursor.execute("""INSERT INTO drivers (Email, FirstName, LastName) values(?, ?, ?)""", (a, b, c))
                 print("inserted into drivers")
             db.commit()
@@ -99,32 +104,66 @@ def handle_client(conn, addr):
                 answer=cursor.fetchone()
                 conn.send(answer[0].encode('utf-8'))
 
+            elif message['Request type']=='Area':
+                cursor.execute("""SELECT Area FROM accountinfo WHERE Email = :val""", {"val": message['Email']})
+                answer=cursor.fetchone()
+                conn.send(answer[0].encode('utf-8'))
+
+            elif message['Request type']=='About me':
+                cursor.execute("""SELECT AboutMe FROM accountinfo WHERE Email = :val""", {"val": message['Email']})
+                answer=cursor.fetchone()
+                conn.send(answer[0].encode('utf-8'))
+
+            elif message['Request type']=='isdriver':
+                try:
+                    cursor.execute("""SELECT AboutMe FROM drivers WHERE Email = :val""", {"val": message['Email']})
+                    conn.send("Is a driver".encode('utf-8'))
+                except Exception as e:
+                    conn.send("Not a driver".encode('utf-8'))
+
+             elif message['Request type']=='Schedule':
+                cursor.execute("""SELECT * FROM driverschedules WHERE Email = :val""", {"val": message['Email']})
+                answer=cursor.fetchone()
+                conn.send(answer[0].encode('utf-8'))
+
+
         elif message['Purpose']=='Edit schedule':
 
-            cursor.execute("""
-                INSERT INTO driverschedules (
-                    Email,
-                    MondayArrival, MondayDeparture,
-                    TuesdayArrival, TuesdayDeparture,
-                    WednesdayArrival, WednesdayDeparture,
-                    ThursdayArrival, ThursdayDeparture,
-                    FridayArrival, FridayDeparture
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    message['Email'],
-                    message['Monday'][0], message['Monday'][1],
+            print("Editing schedule")
+            print(message['Monday'][0], message['Monday'][1],
                     message['Tuesday'][0], message['Tuesday'][1],
                     message['Wednesday'][0], message['Wednesday'][1],
                     message['Thursday'][0], message['Thursday'][1],
-                    message['Friday'][0], message['Friday'][1]
-                ))
+                    message['Friday'][0], message['Friday'][1])
+            try: 
+                cursor.execute("""
+                    INSERT INTO driverschedules (
+                        Email,
+                        MondayArrival, MondayDeparture,
+                        TuesdayArrival, TuesdayDeparture,
+                        WednesdayArrival, WednesdayDeparture,
+                        ThursdayArrival, ThursdayDeparture,
+                        FridayArrival, FridayDeparture
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """, (
+                        message['Email'],
+                        message['Monday'][0], message['Monday'][1],
+                        message['Tuesday'][0], message['Tuesday'][1],
+                        message['Wednesday'][0], message['Wednesday'][1],
+                        message['Thursday'][0], message['Thursday'][1],
+                        message['Friday'][0], message['Friday'][1]
+                    ))
+                db.commit()
+            except Exception as e:
+                print("Error:", e)
+            print("Schedule in database")
 
 
             #elif ['Purpose']=='Requesting ride':
                 #send to all drivers the request, passenger info and passenger IP for peer to peer
                 #sends to driver {Purpose: ride request, Passenger info: ........, Time: .........}
 
-    db.commit()        
+    db.commit()
     db.close()
 
 

@@ -29,7 +29,7 @@ class DriverProfile(QWidget):#QWidget inside to indicate that it's a widget
 
     def __init__(self, generalAccWindow):#key to be able to reach the uer's info
         super().__init__() # default constructor
-        self.generalAccountWindow=generalAccWindow()
+        self.generalAccountWindow=generalAccWindow
 
         # ====== MAIN WINDOW ======
 
