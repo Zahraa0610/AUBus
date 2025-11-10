@@ -1,10 +1,11 @@
-from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QHBoxLayout, QFrame
+from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QHBoxLayout, QFrame, QPushButton
 from PyQt5.QtGui import QFont, QPixmap
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QSizePolicy #this is to help me resize the frames or keep them fixed no matter the user's window size
 import sys
 from RatingStars import RatingStars
 from weatherWidget import WeatherWidget
+import UI_buttons
 
 
 def fetch_driver_from_db(email: str):
@@ -26,9 +27,10 @@ def fetch_driver_from_db(email: str):
 
 class DriverProfile(QWidget):#QWidget inside to indicate that it's a widget
 
-    def __init__(self):#key to be able to reach the uer's info
+    def __init__(self, generalAccWindow):#key to be able to reach the uer's info
         super().__init__() # default constructor
-        
+        self.generalAccountWindow=generalAccWindow()
+
         # ====== MAIN WINDOW ======
 
         self.setWindowTitle("Driver Profile Page")#title of the main window
@@ -55,7 +57,28 @@ class DriverProfile(QWidget):#QWidget inside to indicate that it's a widget
 
                 """)
         
+        # ====== GO BACK BUTTON ======
         
+        gobackbutton_si=QPushButton("<")
+        gobackbutton_si.clicked.connect(lambda: UI_buttons.onClickGBB(self, generalAccWindow))
+        gobackbutton_si.setMaximumSize(20, 20)
+        gobackbutton_si.setStyleSheet(
+            """
+
+            QPushButton {
+                background-color: lightpink;
+            }
+            QPushButton:hover {
+                background-color: pink;
+                color: white;
+            }
+            QPushButton:pressed {
+                background-color: pink;
+            }
+            """
+        )
+
+        background_frame_layout.addWidget(gobackbutton_si)
 
         # ====== HEADER FRAME (contains all frames of the header -- the info frame and the logo --)======
 
@@ -203,12 +226,17 @@ class DriverProfile(QWidget):#QWidget inside to indicate that it's a widget
         label.setPixmap(pixmap)
         header_frame_layout.addWidget(label, alignment=Qt.AlignTop)
 
+        
 
         
 
+
+        
+"""
 if __name__ == "__main__":
     app = QApplication(sys.argv)   # create the app instance
-    window = DriverProfile()       # create your window (the class)
+    generalAccWindow=AccountGeneral()
+    window = DriverProfile(generalAccWindow)       # create your window (the class)
     window.show()                  # make it visible
     sys.exit(app.exec_())          # run event loop until window closed
-    
+    """

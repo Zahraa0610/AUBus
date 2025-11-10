@@ -18,13 +18,14 @@ cursor=db.cursor()
 #cursor.execute("""CREATE TABLE accountinfo(Email TEXT NOT NULL, Area TEXT NOT NULL, AboutMe TEXT NOT NULL)""")
 #db.commit()
 #db.close()
-
 """
 def print_table(cursor, table_name):
+    """
     Prints the contents of a table with column names.
     
     :param cursor: sqlite3 cursor object
     :param table_name: name of the table to print
+    """
     #cursor.execute(f"SELECT * FROM {table_name}")
     rows = cursor.fetchall()
     columns = [description[0] for description in cursor.description]
@@ -81,7 +82,7 @@ def handle_client(conn, addr):
             b=f'{message['Password']}'
             cursor.execute("INSERT INTO users values(?, ?)", (a, b))
             db.commit()
-            print_table(cursor, "users")
+            #print_table(cursor, "users")
 
         elif message['Purpose']=='Account set up':
             a=f'{message['Email']}' #the email
@@ -100,8 +101,8 @@ def handle_client(conn, addr):
                 cursor.execute("""INSERT INTO drivers (Email, FirstName, LastName) values(?, ?, ?)""", (a, b, c))
                 print("inserted into drivers")
             db.commit()
-            print_table(cursor,"usersbyname")
-            print_table(cursor,"accountinfo")
+            #print_table(cursor,"usersbyname")
+            #print_table(cursor,"accountinfo")
             print("values saved")
             print("set up done")
 
