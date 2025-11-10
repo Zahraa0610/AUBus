@@ -132,12 +132,12 @@ def handle_client(conn, addr):
                     FridayArrival, FridayDeparture
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
-                    Email,
-                    Schedule["Monday"][0], Schedule["Monday"][1],
-                    Schedule["Tuesday"][0], Schedule["Tuesday"][1],
-                    Schedule["Wednesday"][0], Schedule["Wednesday"][1],
-                    Schedule["Thursday"][0], Schedule["Thursday"][1],
-                    Schedule["Friday"][0], Schedule["Friday"][1]
+                    message['Email'],
+                    message['Monday'][0], message['Monday'][1],
+                    message['Tuesday'][0], message['Tuesday'][1],
+                    message['Wednesday'][0], message['Wednesday'][1],
+                    message['Thursday'][0], message['Thursday'][1],
+                    message['Friday'][0], message['Friday'][1]
                 ))
 
     db.commit()        

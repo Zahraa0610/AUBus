@@ -95,7 +95,7 @@ class Schedule(QWidget):
 "2PM --> 3PM","3PM --> 4PM", "4PM --> 5PM", "5PM --> 6PM","6PM --> 7PM"])
 
         self.savechanges=QPushButton("Save changes...")
-        self.savechanges.clicked.connect(self.times_chosen())
+        self.savechanges.clicked.connect(lambda: self.times_chosen(email, client))
         #client.updateSchedule(email)
 
         self.SFL.addWidget(self.label_d1)
@@ -131,7 +131,7 @@ class Schedule(QWidget):
         self.setLayout(self.layout)
 
 
-    def times_chosen(self):
+    def times_chosen(self, email, client):
         monday_arrival=self.mondaycombo.currentText()
         tuesday_arrival=self.tuesdaycombo.currentText()
         wednesday_arrival=self.wednesdaycombo.currentText()

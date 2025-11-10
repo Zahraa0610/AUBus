@@ -72,6 +72,7 @@ class Client():
     def updateSchedule(self,email, schedule):
         message=schedule
         message['Purpose']='Edit schedule'
+        message['Email']=f'{email}'
         message=json.dumps(message)
         self.client.send(message.encode('utf-8'))
 
