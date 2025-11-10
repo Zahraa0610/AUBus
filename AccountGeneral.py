@@ -5,7 +5,7 @@ import sys
 import socket
 import json
 import UI_buttons
-import driver_client
+import displayDriverProfile
 
 class AccountGeneral(QWidget):
 
@@ -92,7 +92,7 @@ class AccountGeneral(QWidget):
 
     def on_driver_button_click(self):
 
-        self.driverprofile=driver_client.DriverProfile(self)
+        self.driverprofile=displayDriverProfile.DisplayDriverProfile(self)
         self.driverprofile.show()
 
 
