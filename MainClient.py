@@ -31,7 +31,7 @@ class Client():
             #openaccount(entryboxemail_1.text(),entryboxpassword_1.text())
             
         else:
-            label_si_4.setText("Password incorrect. Try again.")
+            self.label_si_4.setText("Password incorrect. Try again.")
             #onsigninbuttonclick(client, email, password) 
 
     
@@ -59,13 +59,13 @@ class Client():
         message={'Purpose':'Client is setting up account','Email':f'{email}', 'Name':f'{name}', 'LastName':f'{lastname}'}
         message=json.dumps(message)
         try:
-            client.send(message.encode('utf-8'))
+            self.client.send(message.encode('utf-8'))
             print("Message sent:", message)
         except Exception as e:
             print("Error sending message:", e)
         finally:
             FirstLogInWindow.hide()
-            account.show()
+            self.account.show()
             
             print("Account being opened")
 
@@ -98,7 +98,7 @@ class Client():
         message={'Purpose':'Request', 'Request type':'Last name', 'Email':f'{email}'}
         message=json.dumps(message)
         self.client.send(message.encode('utf-8'))
-        last_name=client.recv(1024)
+        last_name=self.client.recv(1024)
         return last_name
 
 
