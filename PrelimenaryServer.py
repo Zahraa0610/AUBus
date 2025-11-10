@@ -121,7 +121,7 @@ def handle_client(conn, addr):
                 except Exception as e:
                     conn.send("Not a driver".encode('utf-8'))
 
-             elif message['Request type']=='Schedule':
+            elif message['Request type']=='Schedule':
                 cursor.execute("""SELECT * FROM driverschedules WHERE Email = :val""", {"val": message['Email']})
                 answer=cursor.fetchone()
                 conn.send(answer[0].encode('utf-8'))

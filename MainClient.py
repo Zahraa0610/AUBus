@@ -113,7 +113,7 @@ class Client():
         area=self.client.recv(1024)
         return area
 
-     def request_about_me(self,email):
+    def request_about_me(self,email):
         message={'Purpose':'Request', 'Request type':'About me', 'Email':f'{email}'}
         message=json.dumps(message)
         self.client.send(message.encode('utf-8'))
