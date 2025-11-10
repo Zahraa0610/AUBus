@@ -18,23 +18,6 @@ cursor=db.cursor()
 #cursor.execute("""CREATE TABLE accountinfo(Email TEXT NOT NULL, Area TEXT NOT NULL, AboutMe TEXT NOT NULL)""")
 #db.commit()
 #db.close()
-"""
-def print_table(cursor, table_name):
-    """
-    """
-    #cursor.execute(f"SELECT * FROM {table_name}")
-    rows = cursor.fetchall()
-    columns = [description[0] for description in cursor.description]
-
-    # Print column names
-    print(f"\nTable: {table_name}")
-    print(" | ".join(columns))
-    print("-" * (len(" | ".join(columns)) + 5))
-
-    # Print rows
-    for row in rows:
-        print(" | ".join(str(item) for item in row))
-"""
 
 
 def handle_client(conn, addr):
