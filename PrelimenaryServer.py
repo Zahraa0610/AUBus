@@ -26,7 +26,7 @@ def print_table(cursor, table_name):
     :param cursor: sqlite3 cursor object
     :param table_name: name of the table to print
     """
-    #cursor.execute(f"SELECT * FROM {table_name}")
+    cursor.execute(f"SELECT * FROM {table_name}")
     rows = cursor.fetchall()
     columns = [description[0] for description in cursor.description]
 
