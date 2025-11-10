@@ -140,6 +140,11 @@ def handle_client(conn, addr):
                     message['Friday'][0], message['Friday'][1]
                 ))
 
+
+            #elif ['Purpose']=='Requesting ride':
+                #send to all drivers the request, passenger info and passenger IP for peer to peer
+                #sends to driver {Purpose: ride request, Passenger info: ........, Time: .........}
+
     db.commit()        
     db.close()
 

@@ -5,6 +5,7 @@ import sys
 import socket
 import json
 import UI_buttons
+import driver_client
 
 class AccountGeneral(QWidget):
 
@@ -52,7 +53,7 @@ class AccountGeneral(QWidget):
             }
             """
         )
-
+        self.driver_button.clicked.connect(self.on_driver_button_click)
 
         self.passenger_button=QPushButton("PASSENGER")
         self.passenger_button.setStyleSheet(
@@ -87,12 +88,14 @@ class AccountGeneral(QWidget):
     def on_passenger_button_click():
         #open Zahraa's code
 
-    def on_driver_button_click():
-
-        if user.isDriver():
-            #open mira's code
-
-        else:
-
     """
+
+    def on_driver_button_click(self):
+
+        self.driverprofile=driver_client.DriverProfile(self)
+        self.driverprofile.show()
+
+
+
+
 
