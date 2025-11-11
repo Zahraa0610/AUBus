@@ -163,6 +163,9 @@ def handle_client(conn, addr):
                 #send to all drivers the request, passenger info and passenger IP for peer to peer
                 #sends to driver {Purpose: ride request, Passenger info: ........, Time: .........}
 
+            #elif [purpose]=='accept ride'
+                #conn.send cursor.execute(accountinfo), cursor.execute(drivers)
+
     db.commit()
     db.close()
 
