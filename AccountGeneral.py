@@ -104,7 +104,7 @@ class AccountGeneral(QWidget):
 
     def on_driver_button_click(self, email):
 
-        self.driverprofile=displayDriverProfile.DisplayDriverProfile(self.client, self.email)
+        self.driverprofile=displayDriverProfile.DisplayDriverProfile(self.client, email)
         self.driverprofile.show()
         self.hide()
 
