@@ -5,7 +5,6 @@ from PyQt5.QtWidgets import QSizePolicy #this is to help me resize the frames or
 import sys
 from RatingStars import RatingStars
 from weatherWidget import WeatherWidget
-from AccountGeneral import AccountGeneral
 import UI_buttons
 import MainClient
 
@@ -13,11 +12,11 @@ import MainClient
 
 class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widget
 
-    def __init__(self, client, email,generalAccWindow):#key to be able to reach the user's info
+    def __init__(self, generalAccWindow, client, email):#key to be able to reach the user's info
         super().__init__() # default constructor
         self.client=client
-        self.email=email
         self.generalAccountWindow=generalAccWindow
+        self.email=email
 
         # ====== MAIN WINDOW ======
 
