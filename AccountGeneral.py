@@ -1,10 +1,11 @@
 from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QLineEdit, QTextEdit, QPushButton, QComboBox, QSpinBox, QTabWidget, QFrame
-from PyQt5.QtGui import QFont
+from PyQt5.QtGui import QFont, QColor, QPixmap
 from PyQt5.QtCore import Qt
 import sys
 import socket
 import json
 import UI_buttons
+import displayDriverProfile
 
 class AccountGeneral(QWidget):
 
@@ -34,6 +35,7 @@ class AccountGeneral(QWidget):
 
 
         self.label=QLabel(f"Welcome back, {self.client.request_first_name(email).decode('utf-8')}!")
+        self.label.setFont(QFont('Apple Chancery', 50))
 
         self.driver_button=QPushButton("DRIVER")
         self.driver_button.setStyleSheet(
@@ -52,7 +54,7 @@ class AccountGeneral(QWidget):
             }
             """
         )
-
+        self.driver_button.clicked.connect(self.on_driver_button_click)
 
         self.passenger_button=QPushButton("PASSENGER")
         self.passenger_button.setStyleSheet(
@@ -74,6 +76,17 @@ class AccountGeneral(QWidget):
 
         self.frame.setLayout(self.frame_layout)
 
+        label2 = QLabel(self)
+
+        pixmap = QPixmap("logo.png")
+        pixmap = pixmap.scaled(300, 500, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        label2.setPixmap(pixmap)
+
+        label2.setScaledContents(True)
+        self.frame_layout.addWidget(label2, alignment=Qt.AlignCenter)
+        self.frame_layout.setStretch(0, 1)   
+        self.frame_layout.setStretch(2, 1)
+
         self.frame_layout.addWidget(self.label)
         self.frame_layout.addWidget(self.passenger_button)
         self.frame_layout.addWidget(self.driver_button)
@@ -87,12 +100,15 @@ class AccountGeneral(QWidget):
     def on_passenger_button_click():
         #open Zahraa's code
 
-    def on_driver_button_click():
-
-        if user.isDriver():
-            #open mira's code
-
-        else:
-
     """
+
+    def on_driver_button_click(self):
+
+        self.driverprofile=displayDriverProfile.DisplayDriverProfile(self)
+        self.driverprofile.show()
+        self.hide()
+
+
+
+
 
