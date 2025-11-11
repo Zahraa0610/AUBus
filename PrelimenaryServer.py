@@ -121,7 +121,7 @@ def handle_client(conn, addr):
                 except Exception as e:
                     conn.send("Not a driver".encode('utf-8'))
 
-             elif message['Request type']=='Schedule':
+            elif message['Request type']=='Schedule':
                 cursor.execute("""SELECT * FROM driverschedules WHERE Email = :val""", {"val": message['Email']})
                 answer=cursor.fetchone()
                 conn.send(answer[0].encode('utf-8'))
@@ -162,6 +162,9 @@ def handle_client(conn, addr):
             #elif ['Purpose']=='Requesting ride':
                 #send to all drivers the request, passenger info and passenger IP for peer to peer
                 #sends to driver {Purpose: ride request, Passenger info: ........, Time: .........}
+
+            #elif [purpose]=='accept ride'
+                #conn.send cursor.execute(accountinfo), cursor.execute(drivers)
 
     db.commit()
     db.close()
