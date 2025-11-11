@@ -5,31 +5,19 @@ from PyQt5.QtWidgets import QSizePolicy #this is to help me resize the frames or
 import sys
 from RatingStars import RatingStars
 from weatherWidget import WeatherWidget
+from AccountGeneral import AccountGeneral
 import UI_buttons
+from MainClient import Client
 
-
-def fetch_driver_from_db(email: str):
-    """
-    TODO: Replace with a real DB query.
-    Return a dict with 'name', 'rating', 'about_me' for the given email.
-    """
-    # Example placeholder data:
-    return {
-        "name": "Driver Name",
-        "rating": 4.25,
-        "about_me": (
-            "Hi! I commute daily from Jal El Dib to AUB around 8:15. "
-            "I prefer calm music and I’m okay with quick pickups along the way. "
-            "Text me if you need an early ride."
-        ),
-    }
 
 
 class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widget
 
-    def __init__(self, generalAccWindow):#key to be able to reach the uer's info
+    def __init__(self, client, email):#key to be able to reach the user's info
         super().__init__() # default constructor
-        self.generalAccountWindow=generalAccWindow()
+        #self.generalAccountWindow=generalAccWindow
+        self.client=client
+        self.email=email
 
         # ====== MAIN WINDOW ======
 
@@ -44,6 +32,7 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
         background_frame=QFrame() #this is the main frame(the colored background)
         background_frame_layout=QVBoxLayout()#layout of main frame, i need three other frames stacked vertically inside this
         background_frame.setLayout(background_frame_layout)
+        background_frame_layout.setSpacing(12)
         self.mainLayout.addWidget(background_frame)#putting the frame in the main window
         background_frame.setStyleSheet("""
 
@@ -60,8 +49,8 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
         # ====== GO BACK BUTTON ======
         
         gobackbutton_si=QPushButton("<")
-        gobackbutton_si.clicked.connect(lambda: UI_buttons.onClickGBB(self, generalAccWindow))
-        gobackbutton_si.setMaximumSize(20, 20)
+        #gobackbutton_si.clicked.connect(lambda: UI_buttons.onClickGBB(self, generalAccWindow))
+        gobackbutton_si.setMaximumSize(30, 30)
         gobackbutton_si.setStyleSheet(
             """
 
@@ -128,7 +117,7 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
 
         # ====== THE NAME LABEL ======
 
-        name_label=QLabel("Mira Faraj") #name label
+        name_label=QLabel(self.client.request_first_name(email).decode('utf-8')) #name label
         name_label.setStyleSheet("""
             QLabel {
                     color:"#4b0537";
@@ -191,7 +180,7 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
 
         # === ACTUAL ABOUT ME TEXT ===
 
-        aboutMe_label=QLabel("bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla")
+        aboutMe_label=QLabel(self.client.request_about_me(email).decode('utf-8'))
         aboutMe_label.setStyleSheet("""
             QLabel {
                     color:"#4b0537";
@@ -226,6 +215,32 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
         label.setPixmap(pixmap)
         header_frame_layout.addWidget(label, alignment=Qt.AlignTop)
 
+        # ====== EDIT PROFILE BUTTON ======
+
+        editprofile_button=QPushButton("Edit Profile")
+        #gobackbutton_si.clicked.connect(lambda: UI_buttons.onClickGBB(self, generalAccWindow))
+        editprofile_button.setMaximumSize(80,30)
+        editprofile_button.setStyleSheet(
+            """
+
+            QPushButton {
+                background-color: lightpink;
+            }
+            QPushButton:hover {
+                background-color: pink;
+                color: white;
+            }
+            QPushButton:pressed {
+                background-color: pink;
+            }
+            """
+        )
+
+        background_frame_layout.addWidget(editprofile_button)
+
+
+
+
         
 
         
@@ -235,8 +250,8 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
 """
 if __name__ == "__main__":
     app = QApplication(sys.argv)   # create the app instance
-    generalAccWindow=AccountGeneral()
-    window = DriverProfile(generalAccWindow)       # create your window (the class)
+    #generalAccWindow=AccountGeneral()
+    window = DisplayDriverProfile()       # create your window (the class) and pass generalAccWindow as an argument
     window.show()                  # make it visible
     sys.exit(app.exec_())          # run event loop until window closed
     """
