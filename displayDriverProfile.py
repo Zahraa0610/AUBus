@@ -7,7 +7,7 @@ from RatingStars import RatingStars
 from weatherWidget import WeatherWidget
 from AccountGeneral import AccountGeneral
 import UI_buttons
-from MainClient import Client
+import MainClient
 
 
 
@@ -15,7 +15,6 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
 
     def __init__(self, client, email):#key to be able to reach the user's info
         super().__init__() # default constructor
-        #self.generalAccountWindow=generalAccWindow
         self.client=client
         self.email=email
 

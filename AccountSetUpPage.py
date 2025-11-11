@@ -7,6 +7,7 @@ import json
 import UI_buttons
 import MainClient
 import ScheduleEditting
+import AccountGeneral
 
 class AccountSetUpPage(QWidget):
 
@@ -17,17 +18,18 @@ class AccountSetUpPage(QWidget):
         self.emailwidget=emailwidget
         self.client=client
 
-        self.ScheduleEditWindow=ScheduleEditting.Schedule(self.client,self.emailwidget.text())
+        self.ScheduleEditWindow = None
+        self.GenAccWindow= None
 
 
         #BEGINNING
         self.label_a_1=QLabel()
         self.label_a_1.setText("Welcome to AUBUS. Fill out the information below: ")
         self.label_a_1.setFont(QFont("Apple Chancery", 40))
-
         self.label_driver=QLabel("Can you serve as a driver?")
+        self.label_driver.setFont(QFont('Courier', 10))
         self.driver_yes_or_no=QComboBox()
-        self.driver_yes_or_no.setPlaceholderText(" ")
+        self.driver_yes_or_no.setPlaceholderText("Select...")
         self.driver_yes_or_no.addItem("No :(")
         self.driver_yes_or_no.addItem("Yes!")
         self.driver_yes_or_no.currentIndexChanged.connect(self.selection_made)
@@ -35,6 +37,7 @@ class AccountSetUpPage(QWidget):
         self.FTFLayout=QVBoxLayout()
         self.FTFLayout.addWidget(self.label_a_1)
         self.FTFLayout.addWidget(self.label_driver)
+        self.FTFLayout.setSpacing(10)
         self.FTFLayout.addWidget(self.driver_yes_or_no)
 
         self.FirstTimeFrame=QFrame()
@@ -64,6 +67,9 @@ class AccountSetUpPage(QWidget):
         self.label_b_name=QLabel("Enter your last name: ")
         self.entryboxlastname=QLineEdit()
 
+        self.label_am_1=QLabel("Write something about yourself!")
+        self.entryboxaboutme_1=QLineEdit()
+
         self.label_area=QLabel("In which area do you live?")
         self.area_drop_down=QComboBox()
         self.area_drop_down.addItems(["Beirut", "Tropoli", "Mount Lebanon", "Saida", "Sour", "Zahle", "Jounieh", "Nabatieh", "Batroun"])
@@ -84,7 +90,7 @@ class AccountSetUpPage(QWidget):
 
         #DONE BUTTON
         self.donebutton_1=QPushButton("DONE")
-        self.donebutton_1.clicked.connect(lambda: MainClient.onPassengerDoneButtonClick(self,emailwidget.text(),entryboxname.text(),entryboxlastname.text(),))
+        self.donebutton_1.clicked.connect(lambda: MainClient.Client.onPassengerDoneButtonClick(self, self.client,self.emailwidget.text(),self.entryboxname.text(),self.entryboxlastname.text(), self.area_drop_down.currentText(), self.entryboxaboutme_1.text()))
 
 
         #ADDING WIDGETS TO FRAME LAYOUT
@@ -107,26 +113,63 @@ class AccountSetUpPage(QWidget):
         #CAN BE A DRIVER
 
         self.label_a_name_2=QLabel("Enter your first name: ")
+        self.label_a_name_2.setFont(QFont('Courier', 10))
         self.entryboxname_2=QLineEdit()
 
         self.label_b_name_2=QLabel("Enter your last name: ")
+        self.label_b_name_2.setFont(QFont('Courier',10))
         self.entryboxlastname_2=QLineEdit()
 
         self.label_area_2=QLabel("In which area do you live?")
+        self.label_area_2.setFont(QFont('Courier',10))
         self.area_drop_down_2=QComboBox()
         self.area_drop_down_2.addItems(["Beirut", "Tropoli", "Mount Lebanon", "Saida", "Sour", "Zahle", "Jounieh", "Nabatieh", "Batroun"])
 
         self.label_am=QLabel("Write something about yourself!")
+        
         self.entryboxaboutme=QLineEdit()
-
+        self.entryboxaboutme.setFont(QFont('Courier',10))
         self.DriverFrameLayout=QVBoxLayout()
         
-        self.scheduleditbutton=QPushButton()
+        self.scheduleditbutton=QPushButton("Schedule")
         self.scheduleditbutton.clicked.connect(self.onScheduleButtonClick)
+        self.scheduleditbutton.setFixedSize(80,40)
+        self.scheduleditbutton.setStyleSheet(
+
+            """
+
+            QPushButton {
+                background-color: lightpink;
+            }
+            QPushButton:hover {
+                background-color: pink;
+                color: white;
+            }
+            QPushButton:pressed {
+                background-color: pink;
+            }
+            """
+        )
 
         #DONE BUTTON
         self.donebutton_2=QPushButton("DONE")
-        self.donebutton_2.clicked.connect(lambda: MainClient.Client.onDriverDoneButtonClick(self.client,self.emailwidget.text(),self.entryboxname_2.text(),self.entryboxlastname_2.text(), self.area_drop_down_2.currentText(), self.entryboxaboutme.text()))
+        self.donebutton_2.setStyleSheet(
+
+            """
+
+            QPushButton {
+                background-color: lightpink;
+            }
+            QPushButton:hover {
+                background-color: pink;
+                color: white;
+            }
+            QPushButton:pressed {
+                background-color: pink;
+            }
+            """
+        )
+        self.donebutton_2.clicked.connect(lambda: MainClient.Client.onDriverDoneButtonClick(self,self.client,self.emailwidget.text(),self.entryboxname_2.text(),self.entryboxlastname_2.text(), self.area_drop_down_2.currentText(), self.entryboxaboutme.text(),))
 
 
 
@@ -182,4 +225,5 @@ class AccountSetUpPage(QWidget):
             self.DriverFrame.hide()
 
     def onScheduleButtonClick(self):
+        self.ScheduleEditWindow=ScheduleEditting.Schedule(self.client,self.emailwidget.text())
         self.ScheduleEditWindow.show()

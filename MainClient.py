@@ -8,7 +8,7 @@ class Client():
 
     def __init__(self):
         self.client=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        server_address=(socket.gethostbyname('localhost'), 5008)
+        server_address=(socket.gethostbyname('localhost'), 8005)
         self.client.connect(server_address)
 
     def onsigninbuttonclick(self,email,password,label,SignInWindow):
@@ -31,7 +31,7 @@ class Client():
             #openaccount(entryboxemail_1.text(),entryboxpassword_1.text())
             
         else:
-            self.label_si_4.setText("Password incorrect. Try again.")
+            label.setText("Password incorrect. Try again.")
             #onsigninbuttonclick(client, email, password) 
 
     
@@ -48,41 +48,46 @@ class Client():
             message=json.dumps(message)
             self.client.send(message.encode('utf-8'))
             print("Message sent")
-            label.setText("You have made an account successfully!")
-            #client.close()
-            print("Account made")
-            RegisterWindow.hide()
-            FirstLogInWindow.show()
+            response=self.client.recv(1024).decode('utf-8')
+            if response=="All good!":
+                label.setText("You have made an account successfully!")
+                #client.close()
+                print("Account made")
+                RegisterWindow.hide()
+                FirstLogInWindow.show()
+            else:                
+                label.setText(response)
 
-    def onPassengerDoneButtonClick(self,FirstLogInWindow,email,name,lastname):
+
+    def onPassengerDoneButtonClick(setupwindow,self,email,name,lastname,area,aboutme):
         print("done button has been clicked")
-        message={'Purpose':'Client is setting up account','Email':f'{email}', 'Name':f'{name}', 'LastName':f'{lastname}'}
+        message={'Purpose':'Account set up','Email': f'{email}', 'Name':f'{name}', 'Last name':f'{lastname}', 'Area':f'{area}', 'About me':f'{aboutme}', 'Driver':'No'}
         message=json.dumps(message)
-        try:
-            self.client.send(message.encode('utf-8'))
-            print("Message sent:", message)
-        except Exception as e:
-            print("Error sending message:", e)
-        finally:
-            FirstLogInWindow.hide()
-            self.account.show()
-            
-            print("Account being opened")
+        self.client.send(message.encode('utf-8'))
+        setupwindow.hide()
+        self.account=AccountGeneral.AccountGeneral(self,email)
+        self.account.show()
+
 
     def updateSchedule(self,email, schedule):
         message=schedule
         message['Purpose']='Edit schedule'
         message['Email']=f'{email}'
+        print(message)
         message=json.dumps(message)
         self.client.send(message.encode('utf-8'))
 
 
 
-    def onDriverDoneButtonClick(self,email,name,lastname,area,aboutme):
+    def onDriverDoneButtonClick(setupwindow,self,email,name,lastname,area,aboutme):
         message={'Purpose':'Account set up', 'Email': f'{email}', 'Name':f'{name}', 'Last name':f'{lastname}', 'Area':f'{area}', 'About me':f'{aboutme}', 'Driver':'Yes'}
         message=json.dumps(message)
         print(message)
         self.client.send(message.encode('utf-8'))
+        setupwindow.hide()
+        self.account=AccountGeneral.AccountGeneral(self,email)
+        self.account.show()
+
 
     def request_first_name(self,email):
 
@@ -101,5 +106,34 @@ class Client():
         last_name=self.client.recv(1024)
         return last_name
 
+    def request_area(self,email):
+        message={'Purpose':'Request', 'Request type':'Area', 'Email':f'{email}'}
+        message=json.dumps(message)
+        self.client.send(message.encode('utf-8'))
+        area=self.client.recv(1024)
+        return area
+
+    def request_about_me(self,email):
+        message={'Purpose':'Request', 'Request type':'About me', 'Email':f'{email}'}
+        message=json.dumps(message)
+        self.client.send(message.encode('utf-8'))
+        aboutme=self.client.recv(1024)
+        return aboutme
+
+    def request_is_driver(self,email):
+        message={'Purpose':'Request', 'Request type':'isdriver', 'Email':f'{email}'}
+        message=json.dumps(message)
+        self.client.send(message.encode('utf-8'))
+        isdriver=self.client.recv(1024)
+        if isdriver=="Is a driver":
+            return True
+        return False
+
+    def request_schedule(self,email):
+        message={'Purpose':'Request', 'Request type':'Schedule', 'Email':f'{email}'}
+        message=json.dumps(message)
+        self.client.send(message.encode('utf-8'))
+        schedule=self.client.recv(1024)
+        return schedule
 
     

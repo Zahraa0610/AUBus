@@ -132,6 +132,7 @@ class Schedule(QWidget):
 
 
     def times_chosen(self, email, client):
+        print(email)
         monday_arrival=self.mondaycombo.currentText()
         tuesday_arrival=self.tuesdaycombo.currentText()
         wednesday_arrival=self.wednesdaycombo.currentText()
@@ -143,5 +144,6 @@ class Schedule(QWidget):
         thursday_departure=self.thursdaycombo2.currentText()
         friday_departure=self.fridaycombo2.currentText()
 
-        Schedule={'Monday':f'({monday_arrival},{monday_departure})', 'Tuesday':f'({tuesday_arrival},{tuesday_departure})', 'Wednesday':f'({wednesday_arrival},{wednesday_departure})', 'Thursday':f'({thursday_arrival},{thursday_departure})', 'Friday':f'({friday_arrival},{friday_departure})'}
+        Schedule={'Monday':(monday_arrival,monday_departure), 'Tuesday':(tuesday_arrival,tuesday_departure), 'Wednesday':(wednesday_arrival,wednesday_departure), 'Thursday':(thursday_arrival,thursday_departure), 'Friday':(friday_arrival,friday_departure)}
         client.updateSchedule(email, Schedule)
+        self.hide()
