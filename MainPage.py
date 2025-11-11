@@ -106,23 +106,17 @@ class MainPage(QWidget):
         self.layout_wel_frame.addWidget(self.label_container)
 
         #self.layout_wel_frame.addSpacing(50)
-<<<<<<< HEAD
         # Create a QLabel
         label = QLabel(self)
 
         # Load and set image
-=======
         label = QLabel(self)
 
->>>>>>> 0dbe09a87c4a9bcb401c33bdf99139d5f9afc74e
         pixmap = QPixmap("logo.png")
         pixmap = pixmap.scaled(300, 500, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         label.setPixmap(pixmap)
 
-<<<<<<< HEAD
         # Optional: resize label to fit the image
-=======
->>>>>>> 0dbe09a87c4a9bcb401c33bdf99139d5f9afc74e
         label.setScaledContents(True)
         self.layout_wel_frame.addWidget(label, alignment=Qt.AlignCenter)
         self.layout_wel_frame.setStretch(0, 1)   # space above
