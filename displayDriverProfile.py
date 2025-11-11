@@ -13,10 +13,11 @@ import MainClient
 
 class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widget
 
-    def __init__(self, client, email):#key to be able to reach the user's info
+    def __init__(self, client, email,generalAccWindow):#key to be able to reach the user's info
         super().__init__() # default constructor
         self.client=client
         self.email=email
+        self.generalAccountWindow=generalAccWindow
 
         # ====== MAIN WINDOW ======
 
@@ -217,7 +218,7 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
         # ====== EDIT PROFILE BUTTON ======
 
         editprofile_button=QPushButton("Edit Profile")
-        #gobackbutton_si.clicked.connect(lambda: UI_buttons.onClickGBB(self, generalAccWindow))
+        gobackbutton_si.clicked.connect(lambda: UI_buttons.onClickGBB(self, generalAccWindow))
         editprofile_button.setMaximumSize(80,30)
         editprofile_button.setStyleSheet(
             """
