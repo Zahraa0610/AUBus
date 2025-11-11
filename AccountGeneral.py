@@ -54,7 +54,7 @@ class AccountGeneral(QWidget):
             }
             """
         )
-        self.driver_button.clicked.connect(self.on_driver_button_click)
+        self.driver_button.clicked.connect(lambda: self.on_driver_button_click(email))
 
         self.passenger_button=QPushButton("PASSENGER")
         self.passenger_button.setStyleSheet(
@@ -103,7 +103,7 @@ class AccountGeneral(QWidget):
     """
 
     def on_driver_button_click(self, email):
-
+        print("Email when you click driver button: ", email)
         self.driverprofile=displayDriverProfile.DisplayDriverProfile(self, self.client, email)
         self.driverprofile.show()
         self.hide()

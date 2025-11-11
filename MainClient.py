@@ -92,6 +92,7 @@ class Client():
     def request_first_name(self,email):
 
         message={'Purpose':'Request', 'Request type':'First name', 'Email':f'{email}'}
+        print("Email in main client:", email)
         message=json.dumps(message)
         print(message)
         self.client.send(message.encode('utf-8'))
