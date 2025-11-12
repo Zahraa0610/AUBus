@@ -6,6 +6,7 @@ import socket
 import json
 import UI_buttons
 import displayDriverProfile
+from client_passenger.gui.passenger_page import PassengerPage
 
 class AccountGeneral(QWidget):
 
@@ -73,6 +74,7 @@ class AccountGeneral(QWidget):
             }
             """
         )
+        self.passenger_button.clicked.connect(lambda: self.on_passenger_button_click(email))
 
         self.frame.setLayout(self.frame_layout)
 
@@ -96,11 +98,13 @@ class AccountGeneral(QWidget):
         self.setLayout(self.layout)
     
     
-    """
-    def on_passenger_button_click():
-        #open Zahraa's code
 
-    """
+    def on_passenger_button_click(self,email):
+        self.passenger_page=PassengerPage(self.client, None, self)
+        self.passenger_page.show()
+        self.hide()
+
+
 
     def on_driver_button_click(self, email):
         print("Email when you click driver button: ", email)
