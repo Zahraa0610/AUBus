@@ -2,7 +2,7 @@
 from PyQt5.QtWidgets import QWidget, QLabel, QVBoxLayout
 
 class PassengerPage(QWidget):
-    def __init__(self, client=None, session=None):
+    def __init__(self, client=None, session=None, parent= None):
         self.client = client
         self.session = session
 
