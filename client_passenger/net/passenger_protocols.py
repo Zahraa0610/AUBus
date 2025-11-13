@@ -1,7 +1,7 @@
 # the purpose of this file is basically to unify the keywords i used to define methods (purposes) like request , getXP ...
 # it's just a contract to prevent typos, and to keep client and server in sync and easy to see 
 
-from typing import TypedDict, Literal, List, NotRequired
+from typing import TypedDict, Literal, List
 class Purpose:
     SEARCH_FOR_RIDE = "SearchForRide"
     REQUEST_BOOKING = "RequestBooking"
@@ -9,83 +9,79 @@ class Purpose:
     GET_XP = "GetXP"
     SEND_CHAT = "SendChat"
     PING = "Ping"
-    SUBSCRIBE = "Subscribe"
+    COMPLETE_RIDE="CompleteRide"
+    RATE_DRIVER="RateDriver"
 
 class Event:
     CHAT_MESSAGE = "ChatMessage"
     BOOKING_UPDATED = "BookingUpdated"
+    XP_UPDATED= "XpUpdated"
 
-
+#request method
 class SearchReq(TypedDict):
-    purpose: Literal["SearchForRide"]
-    session: NotRequired[str]
+    purpose : Literal["SearchForRide"]
     origin: str
     destination: str
-    time_from: str   # "HH:MM"
-    time_to: str 
-    min_rating: NotRequired[float]
+    time_from:str
+    time_to: str
+    min_rating: str
+    driver_first_name: str 
+    date: str
+    Direction: Literal["fromAUB", "toAUB"]
 
 class RequestBookingReq(TypedDict):
     purpose: Literal["RequestBooking"]
-    session: NotRequired[str]
     ride_id: str
-    requested_seats: int
-    solo: Literal[0, 1]
-    pay_by: Literal["Money", "XP"]
     passenger_email: str
 
 class MyBookingsReq(TypedDict):
-    purpose: Literal["MyBookings"]
-    session: NotRequired[str]
+    purpose:Literal["MyBookings"]
     email: str
 
 class GetXPReq(TypedDict):
     purpose: Literal["GetXP"]
-    session: NotRequired[str]
     passenger_email: str
 
 class SendChatReq(TypedDict):
     purpose: Literal["SendChat"]
-    session: NotRequired[str]
     thread_id: str
-    body: str
+    body:str
 
 class PingReq(TypedDict):
     purpose: Literal["Ping"]
-    session: NotRequired[str]
 
-class SubscribeReq(TypedDict):
-    purpose: Literal["Subscribe"]
-    session: NotRequired[str]
+class CompleteRideReq(TypedDict):
+    purpose: Literal["CompleteRide"]
+    booking_id: str
 
-# ---------- Payload shapes ----------
+class RateDriverReq(TypedDict):
+    purpose: Literal["RateDriver"]
+    booking_id: str
+    stars: float
+
+#payloads
+
 class Ride(TypedDict):
     ride_id: str
     driver_first_name: str
     driver_rating: float
-    driver_completed_trips: NotRequired[int]
+    driver_completed_trips: int  # 0 if unknown
     origin: str
     destination: str
     date: str          # "YYYY-MM-DD"
-    time: str          # "HH:MM"
-    seats_total: int
-    seats_available: int
-    price: float
-    XP: int
-    notes: NotRequired[str]
+    time: str
+    notes: str #"" if none
 
 class Booking(TypedDict):
     booking_id: str
     ride_id: str
-    status: Literal["pending", "accepted", "rejected", "cancelled"]
+    status: Literal["pending", "accepted", "rejected", "cancelled", "completed"]
     origin: str
     destination: str
     date: str
     time: str
-    seats: int
-    pay_by: Literal["Money", "XP"]
 
-# ---------- Replies ----------
+#replies 
 class SearchReply(TypedDict):
     ok: bool
     results: List[Ride]
@@ -107,13 +103,18 @@ class SendChatReply(TypedDict):
     thread_id: str
     message_id: str
 
-# ---------- Events ----------
+class CompleteRideReply(TypedDict):
+    ok: bool
+
+class RateDriverReply(TypedDict):
+    ok: bool
+
+#events 
 class BookingUpdatedEvent(TypedDict):
     event: Literal["BookingUpdated"]
     booking_id: str
-    status: Literal["pending", "accepted", "rejected", "cancelled"]
-    seats_available: NotRequired[int]
-    thread_id: NotRequired[str]  # provided when accepted to unlock chat
+    status: Literal["pending", "accepted", "rejected", "cancelled", "completed"]
+    thread_id: str
 
 class ChatMessageEvent(TypedDict):
     event: Literal["ChatMessage"]
@@ -122,8 +123,15 @@ class ChatMessageEvent(TypedDict):
     body: str
     sent_at: str
 
-# ---------- Helpers ----------
-def make_search(origin: str, destination: str, time_from: str, time_to: str, min_rating: float = 0.0) -> SearchReq:
+class XpUpdatedEvent(TypedDict):
+    event: Literal["XpUpdated"]
+    email: str
+    balance: int
+
+#builder 
+def make_search(origin: str, destination: str, time_from: str, time_to: str,
+                min_rating: float, driver_first_name: str,
+                date: str, direction: str) -> SearchReq:
     return {
         "purpose": Purpose.SEARCH_FOR_RIDE,
         "origin": origin,
@@ -131,15 +139,15 @@ def make_search(origin: str, destination: str, time_from: str, time_to: str, min
         "time_from": time_from,
         "time_to": time_to,
         "min_rating": min_rating,
+        "driver_first_name": driver_first_name,
+        "date": date,
+        "direction": direction if direction in ("FromAUB", "ToAUB") else "Any",
     }
 
-def make_request_booking(ride_id: str, seats: int, solo: int, pay_by: str, passenger_email: str) -> RequestBookingReq:
+def make_request_booking(ride_id: str, passenger_email: str) -> RequestBookingReq:
     return {
         "purpose": Purpose.REQUEST_BOOKING,
         "ride_id": ride_id,
-        "requested_seats": seats,
-        "solo": solo,
-        "pay_by": pay_by,  # "Money" or "XP"
         "passenger_email": passenger_email,
     }
 
@@ -150,10 +158,13 @@ def make_get_xp(passenger_email: str) -> GetXPReq:
     return {"purpose": Purpose.GET_XP, "passenger_email": passenger_email}
 
 def make_send_chat(thread_id: str, body: str) -> SendChatReq:
-    return {"purpose": Purpose.SEND_CHAT, "thread_id": thread_id, "body": body}
+    return {"purpose": Purpose.SEND_CHAT , "thread_id": thread_id, "body": body}
 
 def make_ping() -> PingReq:
     return {"purpose": Purpose.PING}
 
-def make_subscribe() -> SubscribeReq:
-    return {"purpose": Purpose.SUBSCRIBE}
+def make_complete_ride(booking_id: str) -> CompleteRideReq:
+    return {"purpose": Purpose.COMPLETE_RIDE, "booking_id": booking_id}
+
+def make_rate_driver(booking_id: str, stars: int) -> RateDriverReq:
+    return {"purpose": Purpose.RATE_DRIVER, "booking_id": booking_id, "stars": stars}
