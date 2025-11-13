@@ -126,6 +126,11 @@ def handle_client(conn, addr):
                 answer=cursor.fetchone()
                 conn.send(answer[0].encode('utf-8'))
 
+            elif message['Request type']=='Rating':
+                cursor.execute("""SELECT * FROM ratings WHERE Email = :val""", {"val": message['Email']})
+                answer=cursor.fetchone()
+                conn.send(answer[0].encode('utf-8'))
+
 
         elif message['Purpose']=='Edit schedule':
 

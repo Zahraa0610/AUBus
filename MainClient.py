@@ -137,4 +137,10 @@ class Client():
         schedule=self.client.recv(1024)
         return schedule
 
+    def request_rating(self,email):
+        message={'Purpose': 'Request', 'Request type': 'Rating', 'Email':f'{email}'}
+        message=json.dumps(message)
+        self.client.send(message.encode('utf-8'))
+        rating=self.client.recv(1024)
+        return rating
     
