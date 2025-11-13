@@ -20,7 +20,7 @@ PLACES = [
 class PassengerPage(QWidget):
     def __init__(self, client=None, session=None, parent=None):
         # keep the same signature so AccountGeneral still works
-        super().__init__(parent)
+        super().__init__()
 
         self.client = client
         self.session = session
@@ -233,5 +233,7 @@ class PassengerPage(QWidget):
     def on_back_clicked(self):
         """Return to the general account page."""
         self.close()
+        """
         if self.main_window is not None:
             self.main_window.show()
+            """

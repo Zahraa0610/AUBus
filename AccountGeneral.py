@@ -17,6 +17,8 @@ class AccountGeneral(QWidget):
 
         self.client=client
 
+        self.passenger_page=None
+
         self.frame=QFrame()
         self.frame.setStyleSheet("""
 
