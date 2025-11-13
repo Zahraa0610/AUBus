@@ -1,5 +1,5 @@
 from PyQt5 import QtGui
-from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QLineEdit, QTextEdit, QPushButton, QComboBox, QSpinBox, QTabWidget, QFrame, QSpacerItem, QGraphicsDropShadowEffect
+from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout,QHBoxLayout ,QLineEdit, QTextEdit, QPushButton, QComboBox, QSpinBox, QTabWidget, QFrame, QSpacerItem, QGraphicsDropShadowEffect
 from PyQt5.QtGui import QFont, QColor, QPixmap
 from PyQt5.QtCore import Qt
 import sys
@@ -106,12 +106,17 @@ class MainPage(QWidget):
         self.layout_wel_frame.addWidget(self.label_container)
 
         #self.layout_wel_frame.addSpacing(50)
+        # Create a QLabel
+        label = QLabel(self)
+
+        # Load and set image
         label = QLabel(self)
 
         pixmap = QPixmap("logo.png")
         pixmap = pixmap.scaled(300, 500, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         label.setPixmap(pixmap)
 
+        # Optional: resize label to fit the image
         label.setScaledContents(True)
         self.layout_wel_frame.addWidget(label, alignment=Qt.AlignCenter)
         self.layout_wel_frame.setStretch(0, 1)   # space above

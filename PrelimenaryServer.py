@@ -2,20 +2,24 @@ import socket
 import threading
 import sqlite3
 import json
+import peer_to_peer
 
 server=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-server.bind((socket.gethostbyname('localhost'), 8005))
+server.bind((socket.gethostbyname('localhost'), 5008))
 
 server.listen()
 
 db=sqlite3.connect('aubus_database', check_same_thread=False)
 cursor=db.cursor()
 #cursor.execute("""CREATE TABLE users (Email TEXT NOT NULL, Password TEXT NOT NULL)""") #in this table we store emails and passwords
-#cursor.execute("""CREATE TABLE usersbyname(Email TEXT NOT NULL, FirstName TEXT NOT NULL, LastName TEXT NOT NULL)""") #in this table we're mapping emails to real names
+#cursor.execute("""CREATE TABLE usersbyname(Email TEXT NOT NULL, FirstName TEXT NOT NULL, LastName TEXT NOT NULL, Rating int)""") #in this table we're mapping emails to real names
 #cursor.execute("""CREATE TABLE drivers(Email TEXT NOT NULL, FirstName TEXT NOT NULL, LastName TEXT NOT NULL)""")
 #cursor.execute("""CREATE TABLE driverschedules(Email TEXT NOT NULL, MondayArrival TEXT NOT NULL, MondayDeparture TEXT NOT NULL, TuesdayArrival TEXT NOT NULL, TuesdayDeparture TEXT NOT NULL, WednesdayArrival TEXT NOT NULL, WednesdayDeparture TEXT NOT NULL, ThursdayArrival TEXT NOT NULL, ThursdayDeparture TEXT NOT NULL, FridayArrival TEXT NOT NULL, FridayDeparture TEXT NOT NULL)""")
 #cursor.execute("""CREATE TABLE accountinfo(Email TEXT NOT NULL, Area TEXT NOT NULL, AboutMe TEXT NOT NULL)""")
+#cursor.execute("""CREATE TABLE rides(rideID TEXT NOT NULL, Driver TEXT NOT NULL, Passenger TEXT NOT NULL)""")
+
+
 #db.commit()
 #db.close()
 
@@ -126,6 +130,11 @@ def handle_client(conn, addr):
                 answer=cursor.fetchone()
                 conn.send(answer[0].encode('utf-8'))
 
+            elif message['Request type']=='Rating':
+                cursor.execute("""SELECT * FROM ratings WHERE Email = :val""", {"val": message['Email']})
+                answer=cursor.fetchone()
+                conn.send(answer[0].encode('utf-8'))
+
 
         elif message['Purpose']=='Edit schedule':
 
@@ -159,12 +168,27 @@ def handle_client(conn, addr):
             print("Schedule in database")
 
 
-            #elif ['Purpose']=='Requesting ride':
-                #send to all drivers the request, passenger info and passenger IP for peer to peer
-                #sends to driver {Purpose: ride request, Passenger info: ........, Time: .........}
+        #elif ['Purpose']=='Requesting ride':
+            #send to all drivers the request, passenger info and passenger IP for peer to peer
+            #sends to driver {Purpose: ride request, Passenger info: ........, Time: .........}
+            #store passenger's port number/IP
 
-            #elif [purpose]=='accept ride'
-                #conn.send cursor.execute(accountinfo), cursor.execute(drivers)
+        #elif [purpose]=='accept ride'
+            #conn.send cursor.execute(accountinfo), cursor.execute(drivers)
+            #store driver's port number/IP
+
+        elif message['Purpose']=='Open chat':
+            t2 = threading.Thread(target=peer_to_peer.serverSide(message['Client IP']),args=()) 
+            t2.start()
+            #here we send something to the other side to confirm that they want to chat with this person
+            if message['Agree']=='Yes':
+                t1 = threading.Thread(target=peer_to_peer.clientSide,args=())
+                t1.start()
+                t1.join()
+
+
+
+            
 
     db.commit()
     db.close()

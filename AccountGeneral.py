@@ -6,6 +6,8 @@ import socket
 import json
 import UI_buttons
 import displayDriverProfile
+from client_passenger.gui.passenger_page import PassengerPage
+import chatWindow
 
 class AccountGeneral(QWidget):
 
@@ -14,6 +16,8 @@ class AccountGeneral(QWidget):
         super().__init__()
 
         self.client=client
+
+        self.passenger_page=None
 
         self.frame=QFrame()
         self.frame.setStyleSheet("""
@@ -33,7 +37,12 @@ class AccountGeneral(QWidget):
 
         self.frame_layout=QVBoxLayout()
 
+        #THIS PART IS TEMPORARY AND WILL BE MOVED TO THE INDIVIDUAL DRIVER/PASSENGER SIDES!!!!
 
+        self.chatbutton=QPushButton("chat")
+        self.chatbutton.clicked.connect(lambda: self.chatbuttonclicked(client, 9000))
+
+        self.frame_layout.addWidget(self.chatbutton)
         self.label=QLabel(f"Welcome back, {self.client.request_first_name(email).decode('utf-8')}!")
         self.label.setFont(QFont('Apple Chancery', 50))
 
@@ -54,7 +63,7 @@ class AccountGeneral(QWidget):
             }
             """
         )
-        self.driver_button.clicked.connect(self.on_driver_button_click)
+        self.driver_button.clicked.connect(lambda: self.on_driver_button_click(email))
 
         self.passenger_button=QPushButton("PASSENGER")
         self.passenger_button.setStyleSheet(
@@ -73,6 +82,7 @@ class AccountGeneral(QWidget):
             }
             """
         )
+        self.passenger_button.clicked.connect(lambda: self.on_passenger_button_click(email))
 
         self.frame.setLayout(self.frame_layout)
 
@@ -96,17 +106,25 @@ class AccountGeneral(QWidget):
         self.setLayout(self.layout)
     
     
-    """
-    def on_passenger_button_click():
-        #open Zahraa's code
 
-    """
+    def on_passenger_button_click(self,email):
+        self.passenger_page=PassengerPage(self.client, None, self)
+        self.passenger_page.show()
+        self.hide()
+
 
     def on_driver_button_click(self, email):
-
+        print("Email when you click driver button: ", email)
         self.driverprofile=displayDriverProfile.DisplayDriverProfile(self, self.client, email)
         self.driverprofile.show()
         self.hide()
+
+
+    def chatbuttonclicked(self, client, IPR):
+        self.chatWindow=chatWindow.chatWindow(client, IPR)
+        self.chatWindow.show()
+
+        
 
 
 

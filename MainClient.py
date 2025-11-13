@@ -8,7 +8,7 @@ class Client():
 
     def __init__(self):
         self.client=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        server_address=(socket.gethostbyname('localhost'), 8005)
+        server_address=(socket.gethostbyname('localhost'), 5008)
         self.client.connect(server_address)
 
     def onsigninbuttonclick(self,email,password,label,SignInWindow):
@@ -58,6 +58,8 @@ class Client():
             else:                
                 label.setText(response)
 
+    
+
 
     def onPassengerDoneButtonClick(setupwindow,self,email,name,lastname,area,aboutme):
         print("done button has been clicked")
@@ -92,6 +94,7 @@ class Client():
     def request_first_name(self,email):
 
         message={'Purpose':'Request', 'Request type':'First name', 'Email':f'{email}'}
+        print("Email in main client:", email)
         message=json.dumps(message)
         print(message)
         self.client.send(message.encode('utf-8'))
@@ -136,4 +139,10 @@ class Client():
         schedule=self.client.recv(1024)
         return schedule
 
+    def request_rating(self,email):
+        message={'Purpose': 'Request', 'Request type': 'Rating', 'Email':f'{email}'}
+        message=json.dumps(message)
+        self.client.send(message.encode('utf-8'))
+        rating=self.client.recv(1024)
+        return rating
     
