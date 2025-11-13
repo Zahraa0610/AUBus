@@ -8,7 +8,7 @@ class Client():
 
     def __init__(self):
         self.client=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        server_address=(socket.gethostbyname('localhost'), 8005)
+        server_address=(socket.gethostbyname('localhost'), 5008)
         self.client.connect(server_address)
 
     def onsigninbuttonclick(self,email,password,label,SignInWindow):
@@ -57,6 +57,8 @@ class Client():
                 FirstLogInWindow.show()
             else:                
                 label.setText(response)
+
+    
 
 
     def onPassengerDoneButtonClick(setupwindow,self,email,name,lastname,area,aboutme):

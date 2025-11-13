@@ -7,6 +7,7 @@ import json
 import UI_buttons
 import displayDriverProfile
 from client_passenger.gui.passenger_page import PassengerPage
+import chatWindow
 
 class AccountGeneral(QWidget):
 
@@ -34,7 +35,12 @@ class AccountGeneral(QWidget):
 
         self.frame_layout=QVBoxLayout()
 
+        #THIS PART IS TEMPORARY AND WILL BE MOVED TO THE INDIVIDUAL DRIVER/PASSENGER SIDES!!!!
 
+        self.chatbutton=QPushButton("chat")
+        self.chatbutton.clicked.connect(lambda: self.chatbuttonclicked(client, 9000))
+
+        self.frame_layout.addWidget(self.chatbutton)
         self.label=QLabel(f"Welcome back, {self.client.request_first_name(email).decode('utf-8')}!")
         self.label.setFont(QFont('Apple Chancery', 50))
 
@@ -105,12 +111,18 @@ class AccountGeneral(QWidget):
         self.hide()
 
 
-
     def on_driver_button_click(self, email):
         print("Email when you click driver button: ", email)
         self.driverprofile=displayDriverProfile.DisplayDriverProfile(self, self.client, email)
         self.driverprofile.show()
         self.hide()
+
+
+    def chatbuttonclicked(self, client, IPR):
+        self.chatWindow=chatWindow.chatWindow(client, IPR)
+        self.chatWindow.show()
+
+        
 
 
 
