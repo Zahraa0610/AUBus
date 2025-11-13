@@ -197,11 +197,6 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
 
         # ====== WEATHER API ======
 
-        weather_frame=QFrame()
-        weather_frame_layout=QVBoxLayout()
-        weather_frame.setLayout(weather_frame_layout)
-
-        # Suppose you already have: driver_area = "Jal El Dib"   # (string)
         home_weather = WeatherWidget(location_name=self.client.request_Area(email).decode('utf-8'))  # resolves name -> coords
         #weather.setFixedWidth(180)
         header_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
