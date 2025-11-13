@@ -48,7 +48,7 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
         # ====== GO BACK BUTTON ======
         
         gobackbutton_si=QPushButton("<")
-        #gobackbutton_si.clicked.connect(lambda: UI_buttons.onClickGBB(self, generalAccWindow))
+        gobackbutton_si.clicked.connect(lambda: UI_buttons.onClickGBB(self, generalAccWindow))
         gobackbutton_si.setMaximumSize(30, 30)
         gobackbutton_si.setStyleSheet(
             """
@@ -141,8 +141,8 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
 
         # ====== RATING STARS ======
 
-        # Add the rating stars (example with 4.5 rating)
-        driver_rating = 5  # This would come from your database/user data
+        
+        driver_rating = self.client.request_rating(email).decode('utf-8') # This would come from your database/user data
         stars = RatingStars(driver_rating, max_stars=5, star_size=22, color="#d481a1")
         name_stars_layout.addWidget(stars, alignment=Qt.AlignHCenter)
         name_stars_layout.addStretch()  # Push everything to the left
@@ -197,7 +197,15 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
 
         # ====== WEATHER API ======
 
-        home_weather = WeatherWidget(location_name=self.client.request_Area(email).decode('utf-8'))  # resolves name -> coords
+        #weather at aub
+        aub_weather = WeatherWidget(location_name="AUB")  # resolves name -> coords
+        #weather.setFixedWidth(180)
+        header_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        aub_weather.setFixedHeight(150)
+        header_frame_layout.addWidget(aub_weather, alignment= Qt.AlignVCenter)
+
+        #weather at driver's home
+        home_weather = WeatherWidget(location_name=self.client.request_location(email).decode('utf-8')) 
         #weather.setFixedWidth(180)
         header_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         home_weather.setFixedHeight(150)
@@ -213,10 +221,10 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
         label.setPixmap(pixmap)
         header_frame_layout.addWidget(label, alignment=Qt.AlignTop)
 
+
         # ====== EDIT PROFILE BUTTON ======
 
         editprofile_button=QPushButton("Edit Profile")
-        gobackbutton_si.clicked.connect(lambda: UI_buttons.onClickGBB(self, generalAccWindow))
         editprofile_button.setMaximumSize(80,30)
         editprofile_button.setStyleSheet(
             """
@@ -236,20 +244,3 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
 
         background_frame_layout.addWidget(editprofile_button)
 
-
-
-
-        
-
-        
-
-
-        
-"""
-if __name__ == "__main__":
-    app = QApplication(sys.argv)   # create the app instance
-    #generalAccWindow=AccountGeneral()
-    window = DisplayDriverProfile()       # create your window (the class) and pass generalAccWindow as an argument
-    window.show()                  # make it visible
-    sys.exit(app.exec_())          # run event loop until window closed
-    """
