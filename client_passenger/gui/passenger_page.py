@@ -7,8 +7,9 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtGui import QFont
 from PyQt5.QtCore import Qt
+import UI_buttons
 
-# ----------------- shared places list -----------------
+
 PLACES = [
     "Achrafye", "Aley", "Baabda", "Batroun", "Beqaa", "Choueifat", "Cola",
     "Dbayeh", "Doha", "Dora", "Haret Hreik", "Hazmieh", "Jal El Dib",
@@ -19,12 +20,11 @@ PLACES = [
 
 class PassengerPage(QWidget):
     def __init__(self, client=None, session=None, parent=None):
-        # keep the same signature so AccountGeneral still works
         super().__init__()
 
         self.client = client
         self.session = session
-        self.main_window = parent      # AccountGeneral window
+        self.main_window = parent      # MainPage window
 
         self.setWindowTitle("Passenger - AUBus")
         self.setMinimumSize(900, 600)
@@ -232,7 +232,7 @@ class PassengerPage(QWidget):
     # ------------------------------------------------------------------
     def on_back_clicked(self):
         """Return to the general account page."""
-        self.close()
+        UI_buttons.onClickGBB(self, self.main_window)
         """
         if self.main_window is not None:
             self.main_window.show()
