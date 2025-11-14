@@ -14,6 +14,8 @@ class chatWindow(QWidget):
 
         super().__init__()
 
+        self.peertopeerconn=Peer2Peer.Peer2Peer(client,IPofR)
+
         self.layout=QVBoxLayout()
         self.frame_1=QFrame()
         self.frame_2=QFrame()
@@ -64,6 +66,7 @@ class chatWindow(QWidget):
         
         #peer_to_peer.sendMessage(text, IPofR)
         self.pushUpChatBubble(text, "send")
+        self.peer2peerconn.clientSide(text)
 
     def on_message_recieve(self, text, client, IPofR):
 

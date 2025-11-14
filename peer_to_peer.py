@@ -9,45 +9,48 @@ class Peer2Peer():
 
         self.IP = "localhost"
 
-        self.otherClient_ServerPort=client
-        self.serverPORT=reciever
+        self.otherClient_ServerPort=client.gethostbyname()
+        self.serverPORT=reciever.gethostbyname()
+    #how do i get the port number of the socket
+        
+
+    def handle_client():
+        t2 = threading.Thread(target=self.serverSide, daemon=True)
+        t2.start()
+        t1 = threading.Thread(target=self.clientSide, daemon=True)
+        t1.start()
+        t1.join()
+
     
-        
-        
+    #we recieve from here
     def serverSide():
         server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        server.bind((IP,serverPORT))
-        
+        server.bind((self.IP, self.serverPORT))
         server.listen()
-        while True:
-            connection, address = server.accept()
-            message = connection.recv(1024).decode('utf-8')
-            print(message)
 
-            # Receive the file data
-        
-            
-            #Signal successfully received data
-            connection.sendall("0".encode('utf-8'))
-        
-            connection.close()
-            break
+        while True:
+            connection,address = server.accept()
+            message=connection.recv(1024).decode("utf-8")
+            connection.sendall("0".encode("utf-8"))
+
+            #if ride ended connection ends
+
+
         server.close()
             
-    def success():
-        print("SUCCESS!")
+
             
-    # Send to server of secondClient
-    def clientSide():
+    #and we send from here
+    def clientSide(message):
         client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        client.connect((IP,otherClient_ServerPort))
-        
+        client.connect((self.IP, self.otherClient_ServerPort))
+
         while True:
-            message = input(" What message would you like to send to Client 1? ")
-            client.sendall(message.encode('utf-8'))
-            if int(client.recv(1024).decode('utf-8')) == 0: success()
-            else: print("An error occured.")
-        
+            message = input("What message would you like to send to Client 1? ")
+            client.sendall(message.encode("utf-8"))
+
+            reply = client.recv(1024).decode("utf-8")
+            
 
         client.close()
         

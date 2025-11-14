@@ -114,10 +114,13 @@ class AccountGeneral(QWidget):
 
 
     def on_driver_button_click(self, email):
-        print("Email when you click driver button: ", email)
-        self.driverprofile=displayDriverProfile.DisplayDriverProfile(self, self.client, email)
-        self.driverprofile.show()
-        self.hide()
+        if MainClient.request_is_driver(email)==True:
+            print("Email when you click driver button: ", email)
+            self.driverprofile=displayDriverProfile.DisplayDriverProfile(self, self.client, email)
+            self.driverprofile.show()
+            self.hide()
+        else:
+            DriverCreateWindow=DriverCreateWindow.DriverCreateWindow(email)
 
 
     def chatbuttonclicked(self, client, IPR):

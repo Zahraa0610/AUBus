@@ -177,14 +177,6 @@ def handle_client(conn, addr):
             #conn.send cursor.execute(accountinfo), cursor.execute(drivers)
             #store driver's port number/IP
 
-        elif message['Purpose']=='Open chat':
-            t2 = threading.Thread(target=peer_to_peer.serverSide(message['Client IP']),args=()) 
-            t2.start()
-            #here we send something to the other side to confirm that they want to chat with this person
-            if message['Agree']=='Yes':
-                t1 = threading.Thread(target=peer_to_peer.clientSide,args=())
-                t1.start()
-                t1.join()
 
 
 
