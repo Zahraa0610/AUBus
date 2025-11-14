@@ -19,11 +19,12 @@ PLACES = [
 
 
 class PassengerPage(QWidget):
-    def __init__(self, client=None, session=None, parent=None):
+    def __init__(self, client=None, passenger_email=None, parent=None):
         super().__init__()
 
         self.client = client
-        self.session = session
+        self.passenger_email = passenger_email
+        self.session=None
         self.main_window = parent      # MainPage window
 
         self.setWindowTitle("Passenger - AUBus")

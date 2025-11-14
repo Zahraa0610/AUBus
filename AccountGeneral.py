@@ -108,15 +108,12 @@ class AccountGeneral(QWidget):
     
     
 
-    def on_passenger_button_click(self,email):
+    def on_passenger_button_click(self, email):
         self.passenger_client = PassengerClient(host="localhost", port=5008)
         self.passenger_client.connect()
 
-        self.passenger_page=PassengerPage(self.passenger_client, None, self)
-        self.passenger_page.passenger_email= email
-        self.passenger_page.show()
-        self.hide()
-
+        self.passenger_page = PassengerPage(self.passenger_client, email, self)
+        UI_buttons.onClickGBB(self, self.passenger_page)
 
     def on_driver_button_click(self, email):
         print("Email when you click driver button: ", email)

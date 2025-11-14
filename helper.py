@@ -1,0 +1,43 @@
+import sqlite3
+
+db=sqlite3.connect('aubus_database', check_same_thread=False)
+cursor=db.cursor()
+#cursor.execute("""CREATE TABLE users (Email TEXT NOT NULL, Password TEXT NOT NULL)""") #in this table we store emails and passwords
+#cursor.execute("""CREATE TABLE usersbyname(Email TEXT NOT NULL, FirstName TEXT NOT NULL, LastName TEXT NOT NULL)""") #in this table we're mapping emails to real names
+#cursor.execute("""CREATE TABLE drivers(Email TEXT NOT NULL, FirstName TEXT NOT NULL, LastName TEXT NOT NULL)""")
+#cursor.execute("""CREATE TABLE driverschedules(Email TEXT NOT NULL, MondayArrival TEXT NOT NULL, MondayDeparture TEXT NOT NULL, TuesdayArrival TEXT NOT NULL, TuesdayDeparture TEXT NOT NULL, WednesdayArrival TEXT NOT NULL, WednesdayDeparture TEXT NOT NULL, ThursdayArrival TEXT NOT NULL, ThursdayDeparture TEXT NOT NULL, FridayArrival TEXT NOT NULL, FridayDeparture TEXT NOT NULL)""")
+#cursor.execute("""CREATE TABLE accountinfo(Email TEXT NOT NULL, Area TEXT NOT NULL, AboutMe TEXT NOT NULL)""")
+#db.commit()
+#db.close()
+
+def print_table(cursor, table_name):
+    """
+    Prints the contents of a table with column names.
+    
+    :param cursor: sqlite3 cursor object
+    :param table_name: name of the table to print
+    """
+    cursor.execute(f"SELECT * FROM {table_name}")
+    rows = cursor.fetchall()
+    columns = [description[0] for description in cursor.description]
+
+    # Print column names
+    print(f"\nTable: {table_name}")
+    print(" | ".join(columns))
+    print("-" * (len(" | ".join(columns)) + 5))
+
+    # Print rows
+    for row in rows:
+        print(" | ".join(str(item) for item in row))
+
+print_table(cursor, "users")
+print_table(cursor, "usersbyname")
+print_table(cursor, "accountinfo")
+print_table(cursor, "drivers")
+print_table(cursor, "drivers")
+print_table(cursor, "driverschedules")
+print_table(cursor, "ratings")
+
+
+
+db.commit()
