@@ -18,6 +18,7 @@ cursor=db.cursor()
 #cursor.execute("""CREATE TABLE driverschedules(Email TEXT NOT NULL, MondayArrival TEXT NOT NULL, MondayDeparture TEXT NOT NULL, TuesdayArrival TEXT NOT NULL, TuesdayDeparture TEXT NOT NULL, WednesdayArrival TEXT NOT NULL, WednesdayDeparture TEXT NOT NULL, ThursdayArrival TEXT NOT NULL, ThursdayDeparture TEXT NOT NULL, FridayArrival TEXT NOT NULL, FridayDeparture TEXT NOT NULL)""")
 #cursor.execute("""CREATE TABLE accountinfo(Email TEXT NOT NULL, Area TEXT NOT NULL, AboutMe TEXT NOT NULL)""")
 #cursor.execute("""CREATE TABLE rides(rideID TEXT NOT NULL, Driver TEXT NOT NULL, Passenger TEXT NOT NULL)""")
+#cursor.execute("""CREATE TABLE ratings(email TEXT NOT NULL, rating integer)""")
 
 
 #db.commit()
@@ -34,6 +35,7 @@ def handle_client(conn, addr):
         message=message.decode('utf-8')
         message=json.loads(message)
         print(message)
+        print("stopping here?")
         print(message['Purpose'])
 
         #print_table(cursor,"users")
@@ -82,6 +84,7 @@ def handle_client(conn, addr):
             isdriver=f'{message['Driver']}'
             print(a,b,c)
             cursor.execute("INSERT INTO usersbyname values(?,?,?)",(a,b,c))
+            cursor.execute("INSERT INTO ratings values(?,?)",(a, 0))
             print("inserted names")
             cursor.execute("""INSERT INTO accountinfo (Email, Area, AboutMe) values(?, ?, ?)""", (a, d, e))
             print("inserted account info")
@@ -130,10 +133,13 @@ def handle_client(conn, addr):
                 answer=cursor.fetchone()
                 conn.send(answer[0].encode('utf-8'))
 
+
             elif message['Request type']=='Rating':
                 cursor.execute("""SELECT * FROM ratings WHERE Email = :val""", {"val": message['Email']})
                 answer=cursor.fetchone()
                 conn.send(answer[0].encode('utf-8'))
+
+
 
 
         elif message['Purpose']=='Edit schedule':
@@ -177,14 +183,6 @@ def handle_client(conn, addr):
             #conn.send cursor.execute(accountinfo), cursor.execute(drivers)
             #store driver's port number/IP
 
-        elif message['Purpose']=='Open chat':
-            t2 = threading.Thread(target=peer_to_peer.serverSide(message['Client IP']),args=()) 
-            t2.start()
-            #here we send something to the other side to confirm that they want to chat with this person
-            if message['Agree']=='Yes':
-                t1 = threading.Thread(target=peer_to_peer.clientSide,args=())
-                t1.start()
-                t1.join()
 
 
 

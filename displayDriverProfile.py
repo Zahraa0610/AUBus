@@ -141,9 +141,16 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
 
         # ====== RATING STARS ======
 
+        try: 
+            rating_bytes=self.client.request_rating(email)
+            rating_str=rating_bytes.decode('utf-8')
+            driver_rating=float(rating_str) # This would come from your database/user data
+
+        except Exception as e:
+            print("Error fetching rating:", e)
+            driver_rating=0.0
         
-        driver_rating = self.client.request_rating(email).decode('utf-8') # This would come from your database/user data
-        stars = RatingStars(driver_rating, max_stars=5, star_size=22, color="#d481a1")
+        stars = RatingStars(int(driver_rating), max_stars=5, star_size=22, color="#d481a1")
         name_stars_layout.addWidget(stars, alignment=Qt.AlignHCenter)
         name_stars_layout.addStretch()  # Push everything to the left
 
@@ -205,7 +212,7 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
         header_frame_layout.addWidget(aub_weather, alignment= Qt.AlignVCenter)
 
         #weather at driver's home
-        home_weather = WeatherWidget(location_name=self.client.request_location(email).decode('utf-8')) 
+        home_weather = WeatherWidget(location_name=self.client.request_area(email).decode('utf-8')) 
         #weather.setFixedWidth(180)
         header_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         home_weather.setFixedHeight(150)
