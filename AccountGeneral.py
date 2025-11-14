@@ -7,6 +7,7 @@ import json
 import UI_buttons
 import displayDriverProfile
 from client_passenger.gui.passenger_page import PassengerPage
+from client_passenger.net.passenger_client import PassengerClient
 import chatWindow
 
 class AccountGeneral(QWidget):
@@ -108,7 +109,11 @@ class AccountGeneral(QWidget):
     
 
     def on_passenger_button_click(self,email):
-        self.passenger_page=PassengerPage(self.client, None, self)
+        self.passenger_client = PassengerClient(host="localhost", port=5008)
+        self.passenger_client.connect()
+
+        self.passenger_page=PassengerPage(self.passenger_client, None, self)
+        self.passenger_page.passenger_email= email
         self.passenger_page.show()
         self.hide()
 
