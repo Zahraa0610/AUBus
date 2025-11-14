@@ -7,11 +7,14 @@ class Peer2Peer():
 
     def __init__(self, client, reciever):
 
-        self.IP = "localhost"
+        self.client=client
+        self.reciever=reciever
+        #self.ip, self.port = client.getsockname()
+        #self.r_ip, self.r_port=reciever.getsockname()
 
-        self.otherClient_ServerPort=client.gethostbyname()
-        self.serverPORT=reciever.gethostbyname()
-    #how do i get the port number of the socket
+        #self.otherClient_ServerPort=client.gethostbyname()
+        #self.serverPORT=reciever.gethostbyname()
+        #how do i get the port number of the socket
         
 
     def handle_client():

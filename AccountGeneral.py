@@ -8,6 +8,7 @@ import UI_buttons
 import displayDriverProfile
 from client_passenger.gui.passenger_page import PassengerPage
 import chatWindow
+import MainClient
 
 class AccountGeneral(QWidget):
 
@@ -63,7 +64,7 @@ class AccountGeneral(QWidget):
             }
             """
         )
-        self.driver_button.clicked.connect(lambda: self.on_driver_button_click(email))
+        self.driver_button.clicked.connect(lambda: self.on_driver_button_click(self.client, email))
 
         self.passenger_button=QPushButton("PASSENGER")
         self.passenger_button.setStyleSheet(
@@ -113,14 +114,14 @@ class AccountGeneral(QWidget):
         self.hide()
 
 
-    def on_driver_button_click(self, email):
-        if MainClient.request_is_driver(email)==True:
+    def on_driver_button_click(self, client ,email):
+        #if client.request_is_driver(email)==True:
             print("Email when you click driver button: ", email)
             self.driverprofile=displayDriverProfile.DisplayDriverProfile(self, self.client, email)
             self.driverprofile.show()
             self.hide()
-        else:
-            DriverCreateWindow=DriverCreateWindow.DriverCreateWindow(email)
+        #else:
+            #DriverCreateWindow=DriverCreateWindow.DriverCreateWindow(email)
 
 
     def chatbuttonclicked(self, client, IPR):
