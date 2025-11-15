@@ -45,6 +45,48 @@ class PassengerClient:
         except json.JSONDecodeError: return{}
 
     #--------------API---------------------
+    def send_ride_request(
+        self,
+        *,
+        origin: str,
+        destination: str,
+        time_from: str,
+        time_to: str,
+        min_rating: float,
+        driver_first_name: str,
+        date: str,
+        direction: str,
+        passenger_email: str,
+    ) -> bool:
+        """
+        Send the passenger's ride request form to the server.
+        The server will forward it to matching drivers.
+        We only care if it was accepted (ok=True), not about immediate results.
+        """
+        if direction == "From AUB":
+            dir_key = "FromAUB"
+        elif direction == "To AUB":
+            dir_key = "ToAUB"
+        else:
+            dir_key = "Any"
+
+        # Your SearchReq doesn't have passenger_email, but the server will need it.
+        # Easiest: extend the payload with it (server should read it).
+        payload = P.make_search(
+            origin=origin,
+            destination=destination,
+            time_from=time_from,
+            time_to=time_to,
+            min_rating=min_rating,
+            driver_first_name=driver_first_name,
+            date=date,
+            direction=dir_key,
+        )
+        payload["passenger_email"] = passenger_email
+
+        reply = self._send_recv(payload)
+        # For now we expect something like {"ok": true}
+        return bool(reply.get("ok", False)) if reply else False
 
     def search_rides(
             self, 
