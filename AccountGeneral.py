@@ -10,6 +10,7 @@ from client_passenger.gui.passenger_page import PassengerPage
 from client_passenger.net.passenger_client import PassengerClient
 
 import MainClient
+import CreateDriverAccount
 
 class AccountGeneral(QWidget):
 
@@ -117,13 +118,14 @@ class AccountGeneral(QWidget):
         UI_buttons.onClickGBB(self, self.passenger_page)
 
     def on_driver_button_click(self, client ,email):
-        #if client.request_is_driver(email)==True:
+        if client.request_is_driver(email)==True:
             print("Email when you click driver button: ", email)
             self.driverprofile=displayDriverProfile.DisplayDriverProfile(self, self.client, email)
             self.driverprofile.show()
             self.hide()
-        #else:
-            #DriverCreateWindow=DriverCreateWindow.DriverCreateWindow(email)
+        else:
+            DriverCreateWindow=CreateDriverAccount.CreateDriverAccount(client, email)
+            DriverCreateWindow.show()
 
 
     def chatbuttonclicked(self, client, IPR):

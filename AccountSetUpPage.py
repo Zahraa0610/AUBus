@@ -1,5 +1,5 @@
-from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QLineEdit, QTextEdit, QPushButton, QComboBox, QSpinBox, QTabWidget, QFrame
-from PyQt5.QtGui import QFont
+from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QLineEdit, QTextEdit, QPushButton, QComboBox, QSpinBox, QTabWidget, QFrame,QSizePolicy
+from PyQt5.QtGui import QFont, QPixmap, QColor
 from PyQt5.QtCore import Qt
 import sys
 import socket
@@ -34,11 +34,31 @@ class AccountSetUpPage(QWidget):
         self.driver_yes_or_no.addItem("Yes!")
         self.driver_yes_or_no.currentIndexChanged.connect(self.selection_made)
 
-        self.FTFLayout=QVBoxLayout()
+        label = QLabel(self)
+
+        pixmap = QPixmap("logo.png")
+        pixmap = pixmap.scaled(150, 210, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        label.setPixmap(pixmap)
+
+        #label.setScaledContents(True)
+
+
+        self.FTFLayout = QVBoxLayout()
+        self.FTFLayout.setContentsMargins(0, 0, 0, 0)
+        self.FTFLayout.setSpacing(10)  
+
         self.FTFLayout.addWidget(self.label_a_1)
-        self.FTFLayout.addWidget(self.label_driver)
-        self.FTFLayout.setSpacing(10)
-        self.FTFLayout.addWidget(self.driver_yes_or_no)
+        self.FTFLayout.addWidget(label, alignment=Qt.AlignCenter)
+
+        self.driverRowLayout = QVBoxLayout()
+        self.driverRowLayout.setContentsMargins(0, 0, 0, 0)
+        self.driverRowLayout.setSpacing(2)  
+        self.label_driver.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+        self.driver_yes_or_no.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+        self.driverRowLayout.addWidget(self.label_driver)
+        self.driverRowLayout.addWidget(self.driver_yes_or_no)
+
+        self.FTFLayout.addLayout(self.driverRowLayout)
 
         self.FirstTimeFrame=QFrame()
         self.FirstTimeFrame.setLayout(self.FTFLayout)
@@ -72,7 +92,10 @@ class AccountSetUpPage(QWidget):
 
         self.label_area=QLabel("In which area do you live?")
         self.area_drop_down=QComboBox()
-        self.area_drop_down.addItems(["Beirut", "Tropoli", "Mount Lebanon", "Saida", "Sour", "Zahle", "Jounieh", "Nabatieh", "Batroun"])
+        self.area_drop_down.addItems(["Achrafye", "Aley", "Baabda", "Batroun", "Beqaa", "Choueifat", "Cola",
+    "Dbayeh", "Doha", "Dora", "Haret Hreik", "Hazmieh", "Jal El Dib",
+    "Jbeil", "Jnah", "Jounieh", "Kaslik", "Mazraa", "Nabatieh",
+    "Saida", "Saifi", "Salim Salam", "Sanayeh", "Verdun", "Zouk Mikael"])
 
         self.passengerlayout=QVBoxLayout()
         self.PassengerFrame=QFrame()
