@@ -41,58 +41,48 @@ class Schedule(QWidget):
 
         self.monday=QLabel("Monday: ")
         self.mondaycombo=QComboBox()
-        self.mondaycombo.addItems(["7:00AM --> 8:00AM", "8:00AM --> 9:00AM", "9:00AM --> 10AM", "10AM --> 11AM", "11AM --> 12PM", "12PM --> 1PM" ,"1PM --> 2PM",
-"2PM --> 3PM","3PM --> 4PM", "4PM --> 5PM", "5PM --> 6PM","6PM --> 7PM"])
+        self.mondaycombo.addItems(['7:00AM --> 8:00AM', '8:00AM --> 9:00AM', '9:00AM --> 10:00AM', '10:00AM --> 11:00AM', '11:00AM --> 12:00AM', '1:00PM --> 2:00PM', '2:00PM --> 3:00PM', '3:00PM --> 4:00PM', '4:00PM --> 5:00PM', '5:00PM --> 6:00PM', '6:00PM --> 7:00PM', '7:00PM --> 8:00PM'])
 
         self.tuesday=QLabel("Tuesday: ")
         self.tuesdaycombo=QComboBox()
-        self.tuesdaycombo.addItems(["7:00AM --> 8:00AM", "8:00AM --> 9:00AM", "9:00AM --> 10AM", "10AM --> 11AM", "11AM --> 12PM", "12PM --> 1PM" ,"1PM --> 2PM",
-"2PM --> 3PM","3PM --> 4PM", "4PM --> 5PM", "5PM --> 6PM","6PM --> 7PM"])
+        self.tuesdaycombo.addItems(['7:00AM --> 8:00AM', '8:00AM --> 9:00AM', '9:00AM --> 10:00AM', '10:00AM --> 11:00AM', '11:00AM --> 12:00AM', '1:00PM --> 2:00PM', '2:00PM --> 3:00PM', '3:00PM --> 4:00PM', '4:00PM --> 5:00PM', '5:00PM --> 6:00PM', '6:00PM --> 7:00PM', '7:00PM --> 8:00PM'])
 
         self.wednesday=QLabel("Wednesday: ")
         self.wednesdaycombo=QComboBox()
-        self.wednesdaycombo.addItems(["7:00AM --> 8:00AM", "8:00AM --> 9:00AM", "9:00AM --> 10AM", "10AM --> 11AM", "11AM --> 12PM", "12PM --> 1PM" ,"1PM --> 2PM",
-"2PM --> 3PM","3PM --> 4PM", "4PM --> 5PM", "5PM --> 6PM","6PM --> 7PM"])
+        self.wednesdaycombo.addItems(['7:00AM --> 8:00AM', '8:00AM --> 9:00AM', '9:00AM --> 10:00AM', '10:00AM --> 11:00AM', '11:00AM --> 12:00AM', '1:00PM --> 2:00PM', '2:00PM --> 3:00PM', '3:00PM --> 4:00PM', '4:00PM --> 5:00PM', '5:00PM --> 6:00PM', '6:00PM --> 7:00PM', '7:00PM --> 8:00PM'])
 
         self.thursday=QLabel("Thursday: ")
         self.thursdaycombo=QComboBox()
-        self.thursdaycombo.addItems(["7:00AM --> 8:00AM", "8:00AM --> 9:00AM", "9:00AM --> 10AM", "10AM --> 11AM", "11AM --> 12PM", "12PM --> 1PM" ,"1PM --> 2PM",
-"2PM --> 3PM","3PM --> 4PM", "4PM --> 5PM", "5PM --> 6PM","6PM --> 7PM"])
+        self.thursdaycombo.addItems(['7:00AM --> 8:00AM', '8:00AM --> 9:00AM', '9:00AM --> 10:00AM', '10:00AM --> 11:00AM', '11:00AM --> 12:00AM', '1:00PM --> 2:00PM', '2:00PM --> 3:00PM', '3:00PM --> 4:00PM', '4:00PM --> 5:00PM', '5:00PM --> 6:00PM', '6:00PM --> 7:00PM', '7:00PM --> 8:00PM'])
 
 
         self.friday=QLabel("Friday: ")
         self.fridaycombo=QComboBox()
-        self.fridaycombo.addItems(["7:00AM --> 8:00AM", "8:00AM --> 9:00AM", "9:00AM --> 10AM", "10AM --> 11AM", "11AM --> 12PM", "12PM --> 1PM" ,"1PM --> 2PM",
-"2PM --> 3PM","3PM --> 4PM", "4PM --> 5PM", "5PM --> 6PM","6PM --> 7PM"])
+        self.fridaycombo.addItems(['7:00AM --> 8:00AM', '8:00AM --> 9:00AM', '9:00AM --> 10:00AM', '10:00AM --> 11:00AM', '11:00AM --> 12:00AM', '1:00PM --> 2:00PM', '2:00PM --> 3:00PM', '3:00PM --> 4:00PM', '4:00PM --> 5:00PM', '5:00PM --> 6:00PM', '6:00PM --> 7:00PM', '7:00PM --> 8:00PM'])
 
 
         self.label_d2=QLabel("Leaving AUB: ")
         self.label_d2.setFont(QFont('Courier', 20))
         self.monday2=QLabel("Monday: ")
         self.mondaycombo2=QComboBox()
-        self.mondaycombo2.addItems(["7:00AM --> 8:00AM", "8:00AM --> 9:00AM", "9:00AM --> 10AM", "10AM --> 11AM", "11AM --> 12PM", "12PM --> 1PM" ,"1PM --> 2PM",
-"2PM --> 3PM","3PM --> 4PM", "4PM --> 5PM", "5PM --> 6PM","6PM --> 7PM"])
+        self.mondaycombo2.addItems(['7:00AM --> 8:00AM', '8:00AM --> 9:00AM', '9:00AM --> 10:00AM', '10:00AM --> 11:00AM', '11:00AM --> 12:00AM', '1:00PM --> 2:00PM', '2:00PM --> 3:00PM', '3:00PM --> 4:00PM', '4:00PM --> 5:00PM', '5:00PM --> 6:00PM', '6:00PM --> 7:00PM', '7:00PM --> 8:00PM'])
 
         self.tuesday2=QLabel("Tuesday: ")
         self.tuesdaycombo2=QComboBox()
-        self.tuesdaycombo2.addItems(["7:00AM --> 8:00AM", "8:00AM --> 9:00AM", "9:00AM --> 10AM", "10AM --> 11AM", "11AM --> 12PM", "12PM --> 1PM" ,"1PM --> 2PM",
-"2PM --> 3PM","3PM --> 4PM", "4PM --> 5PM", "5PM --> 6PM","6PM --> 7PM"])
+        self.tuesdaycombo2.addItems(['7:00AM --> 8:00AM', '8:00AM --> 9:00AM', '9:00AM --> 10:00AM', '10:00AM --> 11:00AM', '11:00AM --> 12:00AM', '1:00PM --> 2:00PM', '2:00PM --> 3:00PM', '3:00PM --> 4:00PM', '4:00PM --> 5:00PM', '5:00PM --> 6:00PM', '6:00PM --> 7:00PM', '7:00PM --> 8:00PM'])
 
         self.wednesday2=QLabel("Wednesday: ")
         self.wednesdaycombo2=QComboBox()
-        self.wednesdaycombo2.addItems(["7:00AM --> 8:00AM", "8:00AM --> 9:00AM", "9:00AM --> 10AM", "10AM --> 11AM", "11AM --> 12PM", "12PM --> 1PM" ,"1PM --> 2PM",
-"2PM --> 3PM","3PM --> 4PM", "4PM --> 5PM", "5PM --> 6PM","6PM --> 7PM"])
+        self.wednesdaycombo2.addItems(['7:00AM --> 8:00AM', '8:00AM --> 9:00AM', '9:00AM --> 10:00AM', '10:00AM --> 11:00AM', '11:00AM --> 12:00AM', '1:00PM --> 2:00PM', '2:00PM --> 3:00PM', '3:00PM --> 4:00PM', '4:00PM --> 5:00PM', '5:00PM --> 6:00PM', '6:00PM --> 7:00PM', '7:00PM --> 8:00PM'])
 
         self.thursday2=QLabel("Thursday: ")
         self.thursdaycombo2=QComboBox()
-        self.thursdaycombo2.addItems(["7:00AM --> 8:00AM", "8:00AM --> 9:00AM", "9:00AM --> 10AM", "10AM --> 11AM", "11AM --> 12PM", "12PM --> 1PM" ,"1PM --> 2PM",
-"2PM --> 3PM","3PM --> 4PM", "4PM --> 5PM", "5PM --> 6PM","6PM --> 7PM"])
+        self.thursdaycombo2.addItems(['7:00AM --> 8:00AM', '8:00AM --> 9:00AM', '9:00AM --> 10:00AM', '10:00AM --> 11:00AM', '11:00AM --> 12:00AM', '1:00PM --> 2:00PM', '2:00PM --> 3:00PM', '3:00PM --> 4:00PM', '4:00PM --> 5:00PM', '5:00PM --> 6:00PM', '6:00PM --> 7:00PM', '7:00PM --> 8:00PM'])
 
 
         self.friday2=QLabel("Friday: ")
         self.fridaycombo2=QComboBox()
-        self.fridaycombo2.addItems(["7:00AM --> 8:00AM", "8:00AM --> 9:00AM", "9:00AM --> 10AM", "10AM --> 11AM", "11AM --> 12PM", "12PM --> 1PM" ,"1PM --> 2PM",
-"2PM --> 3PM","3PM --> 4PM", "4PM --> 5PM", "5PM --> 6PM","6PM --> 7PM"])
+        self.fridaycombo2.addItems(['7:00AM --> 8:00AM', '8:00AM --> 9:00AM', '9:00AM --> 10:00AM', '10:00AM --> 11:00AM', '11:00AM --> 12:00AM', '1:00PM --> 2:00PM', '2:00PM --> 3:00PM', '3:00PM --> 4:00PM', '4:00PM --> 5:00PM', '5:00PM --> 6:00PM', '6:00PM --> 7:00PM', '7:00PM --> 8:00PM'])
 
         self.savechanges=QPushButton("Save changes...")
         self.savechanges.clicked.connect(lambda: self.times_chosen(email, client))

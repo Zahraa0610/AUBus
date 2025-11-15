@@ -210,6 +210,7 @@ def handle_client(conn, addr):
         #elif [purpose]=='accept ride'
             #conn.send cursor.execute(accountinfo), cursor.execute(drivers)
             #store driver's port number/IP
+            
 
 
 

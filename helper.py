@@ -44,9 +44,18 @@ cursor.execute("DELETE FROM accountinfo")
 cursor.execute("DELETE FROM drivers")
 cursor.execute("DELETE FROM driverschedules")
 cursor.execute("DELETE FROM ratings")
-
 """
 
+L=[]
+for i in range(7,12):
+    L.append(f'{i}:00AM --> {i+1}:00AM')
+    if i==12:
+        L.append('12:00PM --> 1:00PM')
+for j in range(1,8):
+    L.append(f'{j}:00PM --> {j+1}:00PM')
+
+
+print(L)
 
 
 db.commit()
