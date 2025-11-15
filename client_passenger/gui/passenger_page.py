@@ -19,11 +19,12 @@ PLACES = [
 
 
 class PassengerPage(QWidget):
-    def __init__(self, client=None, session=None, parent=None):
+    def __init__(self, client=None, passenger_email=None, parent=None):
         super().__init__()
 
         self.client = client
-        self.session = session
+        self.passenger_email = passenger_email
+        self.session=None
         self.main_window = parent      # MainPage window
 
         self.setWindowTitle("Passenger - AUBus")
@@ -55,6 +56,72 @@ class PassengerPage(QWidget):
         # RIGHT: passenger info + upcoming ride + history
         right_frame = self._build_status_panel()
         columns_layout.addWidget(right_frame, stretch=2)
+
+    def on_search_clicked(self):
+        if self.client is not None:
+            return
+        
+        driver_name= self.driver_name_edit.text().strip()
+        direction_text= self.direction_box.currentText()
+        place=self.place_box.currentText()
+
+        if direction_text=="From AUB":
+            origin ="AUB"
+            destination = place
+        elif direction_text=="To AUB":
+            origin= place
+            destination="AUB"
+        else:
+            origin= place
+            destination="AUB"
+
+        time_from=self.time_from_edit.time().toString("HH:mm")
+        time_to=self.time_to_edit.time().toString("HH:mm")
+        date_str = self.date_edit.date().toString("yyyy-MM-dd")     
+        min_rating = float(self.min_rating_spin.value())
+
+        rides= self.client.search_rides(
+            origin= origin,
+            destination=destination,
+            time_from=time_from,
+            time_to=time_to,
+            min_rating=min_rating,
+            date=date_str,
+            direction=direction_text,
+        )
+
+        self.populate_results_table(self, rides)
+
+    def populate_results_table(self, rides):
+        self.rides_table.setRowCount(0)
+        for ride in rides:
+            row=self.rides_table.rowCount()
+            self.rides_table.insertRow(row)
+
+            driver_name=str(ride.get("driver_first_name", ""))
+            rating= float(ride.get("driver_rating", 0.0))
+            time_str= str(ride.get("time", ""))
+
+            self.rides_table.setItem(row, 0, QTableWidget(driver_name))
+            self.rides_table.setItem(row, 1, QTableWidgetItem(f"{rating:.1f}"))
+            self.rides_table.setItem(row, 2, QTableWidgetItem(time_str))
+
+            ride_id=ride.get("ride_id", "")
+
+            info_btn= QPushButton("Info")
+            info_btn.clicked.connect(lambda _, rid=ride_id: self.on_info_clicked(rid))
+            self.rides_table.setCellWidget(row, 3, info_btn)
+
+            req_btn = QPushButton("Request")
+            req_btn.clicked.connect(lambda _, rid=ride_id: self.on_request_clicked(rid))
+            self.rides_table.setCellWidget(row, 4, req_btn)
+
+        def on_info_clicked(self, ride_id:str):
+            print("Info clicked:", ride_id)
+
+        def on_request_clicked(self, ride_id:str):
+            print("Request clicked: ", ride_id)
+   
 
     # ------------------------------------------------------------------
     # Left column: search filters
@@ -129,6 +196,7 @@ class PassengerPage(QWidget):
             }
         """)
         layout.addWidget(self.search_button)
+        self.search_button.clicked.connect(self.on_search_clicked)
 
         layout.addStretch(1)
         return frame
