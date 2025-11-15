@@ -12,8 +12,11 @@ class Client():
         self.client.connect(server_address)
 
     def onsigninbuttonclick(self,email,password,label,SignInWindow):
+        print("DEBUG: onsigninbuttonclick started with", email)
+        
         message={'Purpose':'Client is signing in','Email': f'{email}','Password':f'{password}'}
         print(message)
+        
         message=json.dumps(message)
         self.client.send(message.encode('utf-8'))
         response=self.client.recv(1024)
@@ -33,6 +36,7 @@ class Client():
         else:
             label.setText("Password incorrect. Try again.")
             #onsigninbuttonclick(client, email, password) 
+            
 
     
     def onregisterbuttonclick(self, password, confirm, email, label, RegisterWindow, FirstLogInWindow):

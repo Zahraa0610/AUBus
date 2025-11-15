@@ -6,6 +6,7 @@ def onClickGBB(windowtohide,windowtoshow):
     windowtoshow.show()
 
 def onSignInClick(window, SignInWindow):
+    print("DEBUG: onSignInClick called")
     window.hide()
 
     SignInWindow.show()
