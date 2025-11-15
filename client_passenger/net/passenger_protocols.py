@@ -141,30 +141,30 @@ def make_search(origin: str, destination: str, time_from: str, time_to: str,
         "min_rating": min_rating,
         "driver_first_name": driver_first_name,
         "date": date,
-        "direction": direction if direction in ("FromAUB", "ToAUB") else "Any",
+        "Direction": direction if direction in ("FromAUB", "ToAUB") else "Any",
     }
 
 def make_request_booking(ride_id: str, passenger_email: str) -> RequestBookingReq:
     return {
-        "purpose": Purpose.REQUEST_BOOKING,
+        "Purpose": Purpose.REQUEST_BOOKING,
         "ride_id": ride_id,
         "passenger_email": passenger_email,
     }
 
 def make_my_bookings(email: str) -> MyBookingsReq:
-    return {"purpose": Purpose.MY_BOOKINGS, "email": email}
+    return {"Purpose": Purpose.MY_BOOKINGS, "email": email}
 
 def make_get_xp(passenger_email: str) -> GetXPReq:
-    return {"purpose": Purpose.GET_XP, "passenger_email": passenger_email}
+    return {"Purpose": Purpose.GET_XP, "passenger_email": passenger_email}
 
 def make_send_chat(thread_id: str, body: str) -> SendChatReq:
-    return {"purpose": Purpose.SEND_CHAT , "thread_id": thread_id, "body": body}
+    return {"Purpose": Purpose.SEND_CHAT , "thread_id": thread_id, "body": body}
 
 def make_ping() -> PingReq:
-    return {"purpose": Purpose.PING}
+    return {"Purpose": Purpose.PING}
 
 def make_complete_ride(booking_id: str) -> CompleteRideReq:
-    return {"purpose": Purpose.COMPLETE_RIDE, "booking_id": booking_id}
+    return {"Purpose": Purpose.COMPLETE_RIDE, "booking_id": booking_id}
 
 def make_rate_driver(booking_id: str, stars: int) -> RateDriverReq:
-    return {"purpose": Purpose.RATE_DRIVER, "booking_id": booking_id, "stars": stars}
+    return {"Purpose": Purpose.RATE_DRIVER, "booking_id": booking_id, "stars": stars}
