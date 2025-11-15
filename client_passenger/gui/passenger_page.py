@@ -45,22 +45,22 @@ class PassengerPage(QWidget):
         columns_layout = QHBoxLayout()
         root_layout.addLayout(columns_layout, stretch=1)
 
-        # LEFT: search panel
-        left_frame = self._build_search_panel()
+        # LEFT: request form panel
+        left_frame = self._build_request_panel()
         columns_layout.addWidget(left_frame, stretch=2)
 
-        # MIDDLE: results table
-        middle_frame = self._build_results_panel()
+        # MIDDLE: offers table (drivers who accepted)
+        middle_frame = self._build_offers_panel()
         columns_layout.addWidget(middle_frame, stretch=3)
 
-        # RIGHT: passenger info + upcoming ride + history + view map
+        # RIGHT: passenger info + upcoming ride + history + map
         right_frame = self._build_status_panel()
         columns_layout.addWidget(right_frame, stretch=2)
 
     # ------------------------------------------------------------------
-    # Left column: search/request filters
+    # Left column: request filters (form sent to drivers)
     # ------------------------------------------------------------------
-    def _build_search_panel(self) -> QFrame:
+    def _build_request_panel(self) -> QFrame:
         frame = QFrame()
         layout = QVBoxLayout(frame)
 
@@ -72,11 +72,11 @@ class PassengerPage(QWidget):
             }
         """)
 
-        title = QLabel("Search for a ride")
+        title = QLabel("Request a ride")
         title.setFont(QFont("Courier", 12, QFont.Bold))
         layout.addWidget(title)
 
-        # Driver first name
+        # Driver first name (optional filter)
         self.driver_name_edit = QLineEdit()
         self.driver_name_edit.setPlaceholderText("Driver first name (optional)")
         layout.addWidget(self.driver_name_edit)
@@ -115,9 +115,9 @@ class PassengerPage(QWidget):
         self.min_rating_spin.setPrefix("Min rating: ")
         layout.addWidget(self.min_rating_spin)
 
-        # Search button
-        self.search_button = QPushButton("Search")
-        self.search_button.setStyleSheet("""
+        # Request button
+        self.request_button = QPushButton("Request")
+        self.request_button.setStyleSheet("""
             QPushButton {
                 background-color: lightpink;
             }
@@ -129,16 +129,16 @@ class PassengerPage(QWidget):
                 background-color: pink;
             }
         """)
-        layout.addWidget(self.search_button)
-        self.search_button.clicked.connect(self.on_search_clicked)
+        layout.addWidget(self.request_button)
+        self.request_button.clicked.connect(self.on_request_clicked)
 
         layout.addStretch(1)
         return frame
 
     # ------------------------------------------------------------------
-    # Middle column: results table
+    # Middle column: offers table (drivers who accepted)
     # ------------------------------------------------------------------
-    def _build_results_panel(self) -> QFrame:
+    def _build_offers_panel(self) -> QFrame:
         frame = QFrame()
         layout = QVBoxLayout(frame)
 
@@ -150,23 +150,37 @@ class PassengerPage(QWidget):
             }
         """)
 
-        # Sort controls
-        sort_layout = QHBoxLayout()
-        sort_label = QLabel("Sort by:")
-        sort_label.setFont(QFont("Courier", 10))
+        # Top bar: "Offers" + refresh button + (optional) sort box
+        top_row = QHBoxLayout()
+
+        offers_label = QLabel("Drivers who accepted your request")
+        offers_label.setFont(QFont("Courier", 10, QFont.Bold))
 
         self.sort_box = QComboBox()
         self.sort_box.addItems(["Driver name (A–Z)", "Time", "Rating"])
 
-        sort_layout.addWidget(sort_label)
-        sort_layout.addWidget(self.sort_box)
-        sort_layout.addStretch(1)
-        layout.addLayout(sort_layout)
+        self.refresh_offers_button = QPushButton("Refresh offers")
+        self.refresh_offers_button.setStyleSheet("""
+            QPushButton {
+                background-color: white;
+            }
+            QPushButton:hover {
+                background-color: #f5c1c8;
+            }
+        """)
+        self.refresh_offers_button.clicked.connect(self.on_refresh_offers_clicked)
 
-        # Table: Driver | Rating | Time | Info | Request
+        top_row.addWidget(offers_label)
+        top_row.addStretch(1)
+        top_row.addWidget(self.sort_box)
+        top_row.addWidget(self.refresh_offers_button)
+
+        layout.addLayout(top_row)
+
+        # Table: Driver | Rating | Time | Info | Accept
         self.rides_table = QTableWidget(0, 5)
         self.rides_table.setHorizontalHeaderLabels(
-            ["Driver", "Rating", "Time", "Info", "Request"]
+            ["Driver", "Rating", "Time", "Info", "Accept"]
         )
         header = self.rides_table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.Stretch)
@@ -176,7 +190,7 @@ class PassengerPage(QWidget):
         return frame
 
     # ------------------------------------------------------------------
-    # Right column: passenger info & upcoming ride
+    # Right column: passenger info, upcoming ride, map, history
     # ------------------------------------------------------------------
     def _build_status_panel(self) -> QFrame:
         frame = QFrame()
@@ -214,16 +228,16 @@ class PassengerPage(QWidget):
         self.upcoming_info_label.setWordWrap(True)
         layout.addWidget(self.upcoming_info_label)
 
-        # Chat button (disabled for now)
+        # Chat button (disabled until a driver is chosen)
         self.chat_button = QPushButton("Open chat")
         self.chat_button.setEnabled(False)
         layout.addWidget(self.chat_button)
 
         layout.addSpacing(10)
 
-        # View Map button (stub for future Google Maps integration)
+        # View Map button (disabled until a driver is chosen)
         self.view_map_button = QPushButton("View map")
-        self.view_map_button.setEnabled(False)  # enable later when implemented
+        self.view_map_button.setEnabled(False)
         self.view_map_button.clicked.connect(self.on_view_map_clicked)
         layout.addWidget(self.view_map_button)
 
@@ -244,10 +258,15 @@ class PassengerPage(QWidget):
         if self.main_window is not None:
             UI_buttons.onClickGBB(self, self.main_window)
 
-    def on_search_clicked(self):
-        """Collect filters and ask the passenger client for matching rides."""
-        if self.client is None:
-            print("No passenger client set")
+    # ----- 1) Request is sent to drivers -----
+    def on_request_clicked(self):
+        """
+        Passenger submits the ride request form.
+        This sends the request to the server, which forwards it to matching drivers.
+        List will NOT be shown now; only drivers who accept will appear later.
+        """
+        if self.client is None or self.passenger_email is None:
+            print("No passenger client or email")
             return
 
         driver_name = self.driver_name_edit.text().strip()
@@ -270,64 +289,127 @@ class PassengerPage(QWidget):
         date_str = self.date_edit.date().toString("yyyy-MM-dd")
         min_rating = float(self.min_rating_spin.value())
 
-        # Call passenger client; assumes search_rides includes driver_first_name
-        rides = self.client.search_rides(
-            origin=origin,
-            destination=destination,
-            time_from=time_from,
-            time_to=time_to,
-            min_rating=min_rating,
-            driver_first_name=driver_name,
-            date=date_str,
-            direction=direction_text,
-        )
+        # ---- call PassengerClient to send request ----
+        # You must implement send_ride_request(...) on PassengerClient.
+        try:
+            ok = self.client.send_ride_request(
+                origin=origin,
+                destination=destination,
+                time_from=time_from,
+                time_to=time_to,
+                min_rating=min_rating,
+                driver_first_name=driver_name,
+                date=date_str,
+                direction=direction_text,
+                passenger_email=self.passenger_email,
+            )
+        except AttributeError:
+            # If send_ride_request is not implemented yet
+            print("send_ride_request() not implemented on PassengerClient")
+            ok = False
 
-        self._populate_results_table(rides)
+        if ok:
+            print("Ride request sent. Waiting for drivers to accept...")
+            self.upcoming_info_label.setText(
+                "Request sent.\nWaiting for drivers to accept..."
+            )
+        else:
+            print("Failed to send ride request.")
+            self.upcoming_info_label.setText(
+                "Failed to send request. Please try again."
+            )
 
-    def _populate_results_table(self, rides):
-        """Fill the results table with a list of Ride dicts."""
+    # ----- 2) Refresh accepted drivers list -----
+    def on_refresh_offers_clicked(self):
+        """
+        Ask server which drivers accepted the request (MyBookings).
+        Only show bookings with status == 'accepted'.
+        """
+        if self.client is None or self.passenger_email is None:
+            print("No passenger client or email")
+            return
+
+        try:
+            bookings = self.client.my_bookings(self.passenger_email)
+        except AttributeError:
+            print("my_bookings() not implemented on PassengerClient")
+            bookings = []
+
+        accepted = [b for b in bookings if b.get("status") == "accepted"]
+        self._populate_offers_table(accepted)
+
+    def _populate_offers_table(self, bookings):
+        """
+        Fill the table with bookings where drivers accepted.
+        Each row = one driver, with 'Accept' button for passenger to choose.
+        """
         self.rides_table.setRowCount(0)
 
-        for ride in rides:
+        for booking in bookings:
             row = self.rides_table.rowCount()
             self.rides_table.insertRow(row)
 
-            driver_name = str(ride.get("driver_first_name", ""))
-            rating = float(ride.get("driver_rating", 0.0))
-            time_str = str(ride.get("time", ""))
+            # These keys depend on how your server builds MyBookingsReply.
+            driver_name = str(booking.get("driver_first_name", "Driver"))
+            rating = float(booking.get("driver_rating", 0.0))
+            time_str = str(booking.get("time", ""))
+            date_str = str(booking.get("date", ""))
 
-            # Column 0: Driver name
             self.rides_table.setItem(row, 0, QTableWidgetItem(driver_name))
-            # Column 1: Rating (float)
             self.rides_table.setItem(row, 1, QTableWidgetItem(f"{rating:.1f}"))
-            # Column 2: Time
-            self.rides_table.setItem(row, 2, QTableWidgetItem(time_str))
+            self.rides_table.setItem(row, 2, QTableWidgetItem(f"{date_str} {time_str}"))
 
-            ride_id = ride.get("ride_id", "")
+            booking_id = booking.get("booking_id", "")
 
-            # Column 3: Info button
             info_btn = QPushButton("Info")
             info_btn.clicked.connect(
-                lambda _, rid=ride_id: self.on_info_clicked(rid)
+                lambda _, bid=booking_id: self.on_info_clicked(bid)
             )
             self.rides_table.setCellWidget(row, 3, info_btn)
 
-            # Column 4: Request button (for now just prints; later will call RequestBooking)
-            req_btn = QPushButton("Request")
-            req_btn.clicked.connect(
-                lambda _, rid=ride_id: self.on_request_clicked(rid)
+            accept_btn = QPushButton("Accept")
+            accept_btn.clicked.connect(
+                lambda _, bid=booking_id: self.on_accept_clicked(bid)
             )
-            self.rides_table.setCellWidget(row, 4, req_btn)
+            self.rides_table.setCellWidget(row, 4, accept_btn)
 
-    def on_info_clicked(self, ride_id: str):
+    # ----- 3) Passenger chooses one driver (Accept) -----
+    def on_accept_clicked(self, booking_id: str):
+        """
+        Passenger accepts one of the accepting drivers as the final choice.
+        After this: show upcoming ride + enable chat/map.
+        """
+        if self.client is None or self.passenger_email is None:
+            return
+
+        print("Passenger accepted booking:", booking_id)
+
+        try:
+            reply = self.client.request_booking(booking_id, self.passenger_email)
+        except AttributeError:
+            print("request_booking() not implemented on PassengerClient")
+            reply = {"ok": False}
+
+        ok = reply.get("ok", False)
+
+        if not ok:
+            print("Could not confirm booking:", reply)
+            return
+
+        # Update right panel – in the future you can fetch full details again
+        self.upcoming_info_label.setText(
+            f"Upcoming ride confirmed.\nBooking ID: {booking_id}"
+        )
+
+        # Enable chat and map
+        self.chat_button.setEnabled(True)
+        self.view_map_button.setEnabled(True)
+
+    # ----- misc buttons -----
+    def on_info_clicked(self, booking_id: str):
         """Open driver info page (to be implemented later)."""
-        print("Info clicked:", ride_id)
+        print("Info clicked for booking:", booking_id)
         # later: open your friend's driver profile window here
-
-    def on_request_clicked(self, ride_id: str):
-        """Send booking request for this ride (to be wired to RequestBooking)."""
-        print("Request clicked:", ride_id)
-        # later: self.client.request_booking(ride_id, self.passenger_email)
 
     def on_view_map_clicked(self):
         """Stub for opening a map with the route (to implement later)."""
