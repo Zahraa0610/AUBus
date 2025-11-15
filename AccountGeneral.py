@@ -8,7 +8,7 @@ import UI_buttons
 import displayDriverProfile
 from client_passenger.gui.passenger_page import PassengerPage
 from client_passenger.net.passenger_client import PassengerClient
-import chatWindow
+
 import MainClient
 
 class AccountGeneral(QWidget):
@@ -127,6 +127,7 @@ class AccountGeneral(QWidget):
 
 
     def chatbuttonclicked(self, client, IPR):
+        import chatWindow
         self.chatWindow=chatWindow.chatWindow(client, IPR)
         self.chatWindow.show()
 

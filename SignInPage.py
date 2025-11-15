@@ -9,6 +9,7 @@ import UI_buttons
 
 class SignInPage(QWidget):
 
+
     def __init__(self, window, client):
 
         super().__init__()
@@ -30,8 +31,11 @@ class SignInPage(QWidget):
         #SIGN IN BUTTON
         self.signinbutton=QPushButton("SIGN IN")
 
-
-        self.signinbutton.clicked.connect(lambda: client.onsigninbuttonclick(self.entryboxemail_1.text(),self.entryboxpassword_1.text(), self.label_si_4, self))
+        print("DEBUG: SignInPage created")
+        self.signinbutton.clicked.connect(lambda: client.onsigninbuttonclick(self.entryboxemail_1.text(),
+                                                                             self.entryboxpassword_1.text(),
+                                                                             self.label_si_4,
+                                                                             self))
         self.signinbutton.setStyleSheet(
 
             """
