@@ -65,7 +65,7 @@ class PassengerClient:
         date: str,
         direction: str,
         passenger_email: str,
-    ) :
+    ) : 
         # Map GUI direction text to protocol key
         if direction == "From AUB":
             dir_key = "FromAUB"
