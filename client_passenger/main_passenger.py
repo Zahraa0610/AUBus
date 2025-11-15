@@ -5,6 +5,7 @@ from client_passenger.net.event_bus import event_bus
 from client_passenger.state.session import SESSION
 from client_passenger.gui.passenger_page import PassengerPage
 
+
 def main():
     app= QApplication(sys.arvg)
 
