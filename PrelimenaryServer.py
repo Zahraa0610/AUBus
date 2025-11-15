@@ -202,6 +202,51 @@ def handle_client(conn, addr):
             cursor.execute("""UPDATE accountinfo SET aboutme =:val WHERE Email=:email""", {"val":b, "email":a})
             db.commit()
 
+        elif message['Purpose'] == 'SearchForRide':
+            print("Passenger ride request received:", message)
+            # TODO: save in DB, notify drivers, etc.
+            reply = {"ok": True}
+            conn.send(json.dumps(reply).encode('utf-8'))
+
+        elif message['Purpose'] == 'MyBookings':
+            email = message.get('email', '')
+            print("MyBookings requested for", email)
+            # fake request
+            # build this list from database.
+            fake_booking = {
+                "booking_id": "B123",
+                "ride_id": "R001",
+                "status": "accepted",          
+                "origin": "Achrafye",
+                "destination": "AUB",
+                "date": "2025-11-18",
+                "time": "08:00",
+                "driver_first_name": "Test Driver",
+                "driver_rating": 4.5,
+            }
+
+            reply = {
+                "ok": True,
+                "bookings": [fake_booking]
+            }
+            conn.send(json.dumps(reply).encode('utf-8'))
+
+        elif message['Purpose'] == 'RequestBooking':
+            # Passenger confirms which accepted booking / driver they choose
+            booking_id = message.get('ride_id', '')
+            passenger_email = message.get('passenger_email', '')
+            print("Passenger", passenger_email, "confirmed booking", booking_id)
+
+            # TODO later: mark this booking as 'confirmed' in DB, cancel others, etc.
+
+            reply = {
+                "ok": True,
+                "BookingId": booking_id,
+            }
+            conn.send(json.dumps(reply).encode('utf-8'))
+
+
+
         #elif ['Purpose']=='Requesting ride':
             #send to all drivers the request, passenger info and passenger IP for peer to peer
             #sends to driver {Purpose: ride request, Passenger info: ........, Time: .........}

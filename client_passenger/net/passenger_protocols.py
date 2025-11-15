@@ -133,7 +133,7 @@ def make_search(origin: str, destination: str, time_from: str, time_to: str,
                 min_rating: float, driver_first_name: str,
                 date: str, direction: str) -> SearchReq:
     return {
-        "purpose": Purpose.SEARCH_FOR_RIDE,
+        "Purpose": Purpose.SEARCH_FOR_RIDE,
         "origin": origin,
         "destination": destination,
         "time_from": time_from,
