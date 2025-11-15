@@ -1,7 +1,8 @@
+from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout,QHBoxLayout ,QLineEdit, QTextEdit, QPushButton, QComboBox, QSpinBox, QTabWidget, QFrame, QSpacerItem, QGraphicsDropShadowEffect
 import socket
 import json
 import AccountGeneral
-import User
+import threading
 
 
 class Client():
@@ -10,10 +11,13 @@ class Client():
         self.client=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         server_address=(socket.gethostbyname('localhost'), 5008)
         self.client.connect(server_address)
+        self._alive = True
+        self._last_reply = None 
+        self.textwidget=None
+        self._listener = threading.Thread(target=self._listen_loop, daemon=True)
+        self._listener.start()
 
-    def onsigninbuttonclick(self,email,password,label,SignInWindow):
-        print("DEBUG: onsigninbuttonclick started with", email)
-        
+    def onsigninbuttonclick(self,email,password,label,SignInWindow):        
         message={'Purpose':'Client is signing in','Email': f'{email}','Password':f'{password}'}
         print(message)
         
@@ -62,7 +66,27 @@ class Client():
             else:                
                 label.setText(response)
 
-    
+    def send_message(self, text, emailofR, textwidget):
+        message={'Purpose': 'Chat', 'Reciever email':f'{emailofR}', 'Message':f'{text}'}
+        self.textwidget=textwidget
+        message=json.dumps(message)
+        self.client.send(message.encode('utf-8'))
+
+    def _listen_loop(self):
+
+        while self._alive:
+            message = self.client.recv(1024).decode('utf-8')
+
+            try:
+                message=json.loads(message)
+            except json.JSONDecodeError:
+                self._last_reply = text
+                continue
+
+            if message['Purpose'] == 'Chat' and message['Action']=='Recieve':
+                self.textwidget.setText(message['Message'])
+
+
 
 
     def onPassengerDoneButtonClick(setupwindow,self,email,name,lastname,area,aboutme):

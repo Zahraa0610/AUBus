@@ -10,6 +10,8 @@ server.bind((socket.gethostbyname('localhost'), 5008))
 
 server.listen()
 
+connected={} #will store values of the form email-->socket
+
 db=sqlite3.connect('aubus_database', check_same_thread=False)
 cursor=db.cursor()
 #cursor.execute("""CREATE TABLE users (Email TEXT NOT NULL, Password TEXT NOT NULL)""") #in this table we store emails and passwords
@@ -57,6 +59,7 @@ def handle_client(conn, addr):
             if realpassword==b:
                 conn.send("Information correct".encode('utf-8'))
                 print("correct info detected")
+                connected[f'{a}']=conn
             else:
                 conn.send(("Password incorrect!").encode('utf-8'))
 
@@ -256,6 +259,14 @@ def handle_client(conn, addr):
             #conn.send cursor.execute(accountinfo), cursor.execute(drivers)
             #store driver's port number/IP
             
+
+        if message['Purpose']=='Chat':
+
+            a=message['Email']
+
+            if message['Direction']=='Sending':
+                outgoing_message={'Purpose':'Sending message', 'Message':f'{message['Message']}'}
+                connected[a].send(outgoing_message)
 
 
 
