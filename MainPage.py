@@ -18,8 +18,12 @@ class MainPage(QWidget):
 
         self.client=MainClient.Client()
 
+        self.SignInWindow=None
+        self.RegisterWindow=None
         self.SignInWindow=SignInPage.SignInPage(self, self.client)
         self.RegisterWindow=RegisterPage.RegisterPage(self, self.client)
+
+
 
         #sign in button
         self.SignInButton=QPushButton("sign in")
@@ -106,8 +110,6 @@ class MainPage(QWidget):
         self.layout_wel_frame.addWidget(self.label_container)
 
         #self.layout_wel_frame.addSpacing(50)
-        # Create a QLabel
-        label = QLabel(self)
 
         # Load and set image
         label = QLabel(self)
@@ -116,7 +118,6 @@ class MainPage(QWidget):
         pixmap = pixmap.scaled(300, 500, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         label.setPixmap(pixmap)
 
-        # Optional: resize label to fit the image
         label.setScaledContents(True)
         self.layout_wel_frame.addWidget(label, alignment=Qt.AlignCenter)
         self.layout_wel_frame.setStretch(0, 1)   # space above

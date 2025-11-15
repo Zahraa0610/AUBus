@@ -35,7 +35,6 @@ def handle_client(conn, addr):
         message=message.decode('utf-8')
         message=json.loads(message)
         print(message)
-        print("stopping here?")
         print(message['Purpose'])
 
         #print_table(cursor,"users")
@@ -84,9 +83,9 @@ def handle_client(conn, addr):
             isdriver=f'{message['Driver']}'
             print(a,b,c)
             cursor.execute("INSERT INTO usersbyname values(?,?,?)",(a,b,c))
-            cursor.execute("INSERT INTO ratings values(?,?)",(a, 0))
             print("inserted names")
             cursor.execute("""INSERT INTO accountinfo (Email, Area, AboutMe) values(?, ?, ?)""", (a, d, e))
+            cursor.execute("""INSERT INTO ratings (Email, rating) values(?, ?)""", (a,0))
             print("inserted account info")
             if message['Driver']=='Yes':
                 cursor.execute("""INSERT INTO drivers (Email, FirstName, LastName) values(?, ?, ?)""", (a, b, c))
@@ -119,14 +118,21 @@ def handle_client(conn, addr):
             elif message['Request type']=='About me':
                 cursor.execute("""SELECT AboutMe FROM accountinfo WHERE Email = :val""", {"val": message['Email']})
                 answer=cursor.fetchone()
+                print("About me is:", answer[0])
                 conn.send(answer[0].encode('utf-8'))
 
             elif message['Request type']=='isdriver':
-                try:
-                    cursor.execute("""SELECT AboutMe FROM drivers WHERE Email = :val""", {"val": message['Email']})
+                cursor.execute(f"""SELECT exists(SELECT 1 FROM drivers WHERE Email = '{message['Email']}')""")
+                answer=cursor.fetchone()
+                print("Response to exists query: ", answer[0])
+                if answer[0]==1:
                     conn.send("Is a driver".encode('utf-8'))
-                except Exception as e:
+                    print("Sent 'Is a driver'")
+                else:
                     conn.send("Not a driver".encode('utf-8'))
+                    print("Sent 'Not a driver'")
+
+                    
 
             elif message['Request type']=='Schedule':
                 cursor.execute("""SELECT * FROM driverschedules WHERE Email = :val""", {"val": message['Email']})
@@ -135,9 +141,10 @@ def handle_client(conn, addr):
 
 
             elif message['Request type']=='Rating':
-                cursor.execute("""SELECT * FROM ratings WHERE Email = :val""", {"val": message['Email']})
+                cursor.execute("""SELECT rating FROM ratings WHERE Email = :val""", {"val": message['Email']})
                 answer=cursor.fetchone()
-                conn.send(answer[0].encode('utf-8'))
+                print("Rating fetched from table", answer)
+                conn.send(str(answer[0]).encode('utf-8'))
 
 
 
@@ -172,7 +179,28 @@ def handle_client(conn, addr):
             except Exception as e:
                 print("Error:", e)
             print("Schedule in database")
+            db.commit()
 
+        elif message['Purpose']=='Change to driver':
+            a=message['Email']
+            cursor.execute("""SELECT FirstName FROM usersbyname WHERE Email = :val""", {"val": message['Email']})
+            b=cursor.fetchone()
+            cursor.execute("""SELECT LastName FROM usersbyname WHERE Email = :val""", {"val": message['Email']})
+            c=cursor.fetchone()
+            print(a,b[0],c[0])
+            try:
+                cursor.execute("""INSERT INTO drivers(Email, FirstName, LastName) VALUES(?, ?, ?)""", (a,b[0],c[0]))
+            except Exception as e:
+                print("Error inserting:", e)
+
+            conn.send("Inserted!".encode('utf-8'))
+            db.commit()
+
+        elif message['Purpose']=='New driver acc set up':
+            a=message['Email']
+            b=message['About me']
+            cursor.execute("""UPDATE accountinfo SET aboutme =:val WHERE Email=:email""", {"val":b, "email":a})
+            db.commit()
 
         #elif ['Purpose']=='Requesting ride':
             #send to all drivers the request, passenger info and passenger IP for peer to peer

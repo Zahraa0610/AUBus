@@ -144,6 +144,7 @@ class DisplayDriverProfile(QWidget):#QWidget inside to indicate that it's a widg
         try: 
             rating_bytes=self.client.request_rating(email)
             rating_str=rating_bytes.decode('utf-8')
+            print(rating_str)
             driver_rating=float(rating_str) # This would come from your database/user data
 
         except Exception as e:

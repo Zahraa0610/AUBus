@@ -92,7 +92,7 @@ class Client():
 
 
     def request_first_name(self,email):
-        
+
         message={'Purpose':'Request', 'Request type':'First name', 'Email':f'{email}'}
         print("Email in main client:", email)
         message=json.dumps(message)
@@ -125,11 +125,14 @@ class Client():
 
     def request_is_driver(self,email):
         message={'Purpose':'Request', 'Request type':'isdriver', 'Email':f'{email}'}
+        print("Message to be sent: ", message)
         message=json.dumps(message)
         self.client.send(message.encode('utf-8'))
-        isdriver=self.client.recv(1024)
+        isdriver=self.client.recv(1024).decode('utf-8')
         if isdriver=="Is a driver":
+            print(email, "is a driver")
             return True
+        print(email, "is not a driver")
         return False
 
     def request_schedule(self,email):
@@ -146,3 +149,18 @@ class Client():
         rating=self.client.recv(1024)
         return rating
     
+    def change_to_driver(self, email):
+        message={'Purpose': 'Change to driver', 'Email':f'{email}'}
+        message=json.dumps(message)
+        self.client.send(message.encode('utf-8'))
+        worked=self.client.recv(1024)
+        print(worked)
+
+    def onNewDriverDoneButtonClick(setupwindow,self,email,aboutme):
+        message={'Purpose':'New driver acc set up', 'Email': f'{email}', 'About me':f'{aboutme}', 'Driver':'Yes'}
+        message=json.dumps(message)
+        print(message)
+        self.client.send(message.encode('utf-8'))
+        setupwindow.hide()
+        self.account=AccountGeneral.AccountGeneral(self,email)
+        self.account.show()

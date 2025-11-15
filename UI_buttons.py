@@ -1,9 +1,13 @@
+import SignInPage
+import RegisterPage
+
 def onClickGBB(windowtohide,windowtoshow):
     windowtohide.hide()
     windowtoshow.show()
 
 def onSignInClick(window, SignInWindow):
     window.hide()
+
     SignInWindow.show()
 
 def onRegisterClick(window, RegisterWindow):

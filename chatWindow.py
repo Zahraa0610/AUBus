@@ -6,7 +6,7 @@ import sys
 import socket
 import json
 import UI_buttons
-from peer_to_peer import Peer2Peer
+import peer_to_peer
 
 class chatWindow(QWidget):
 
@@ -14,7 +14,7 @@ class chatWindow(QWidget):
 
         super().__init__()
 
-        self.peertopeerconn=Peer2Peer(client,IPofR)
+        self.peertopeerconn=peer_to_peer.Peer2Peer(client,IPofR)
 
         self.layout=QVBoxLayout()
         self.frame_1=QFrame()
