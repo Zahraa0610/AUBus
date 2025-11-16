@@ -7,6 +7,7 @@ from RatingStars import RatingStars
 from weatherWidget import WeatherWidget
 import UI_buttons
 import MainClient
+from ScheduleDisplayWidget import ScheduleDisplayWidget
 
 
 class DisplayDriverProfile(QWidget):
@@ -45,7 +46,8 @@ class DisplayDriverProfile(QWidget):
         self.create_go_back_button()
         self.create_header_frame()
         self.create_edit_buttons()
-        #self.create_schedule_frame()
+        self.create_schedule_frame()
+        #self.create_notifications_frame()
 
     def create_go_back_button(self):
         
@@ -261,6 +263,12 @@ class DisplayDriverProfile(QWidget):
         buttons_row.addWidget(editprofile_button)
         buttons_row.addWidget(edit_schedule_button)
         self.background_frame_layout.addLayout(buttons_row)
+        
+
+    def create_schedule_frame(self):
+        self.schedule_widget = ScheduleDisplayWidget(self.client.request_schdule(self.email).decode('utf-8'))
+        self.background_frame_layout.addWidget(self.schedule_widget)
+    
     
 
 if __name__ == "__main__":
