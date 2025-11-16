@@ -47,29 +47,34 @@ class DisplayDriverProfile(QWidget):
 
         self.create_go_back_button()
         self.create_header_frame()
-        self.create_edit_profile_button()
+        self.create_edit_buttons()
         
 
     def create_go_back_button(self):
-        """Creates the go back button"""
+        
         gobackbutton_si = QPushButton("<")
         gobackbutton_si.clicked.connect(lambda: UI_buttons.onClickGBB(self, self.generalAccountWindow))
-        gobackbutton_si.setMaximumSize(30, 30)
-        gobackbutton_si.setStyleSheet(
-            """
-
-            QPushButton {
-                background-color: lightpink;
-            }
+        gobackbutton_si.setMaximumSize(40, 40)
+        gobackbutton_si.setStyleSheet("""
+             QPushButton {
+                background-color: #FFB6C1;
+                border: none;
+                border-radius: 15px;
+                padding: 8px 15px;
+                font-family: 'Times New Roman';
+                font-size: 10pt;
+                font-weight: 500;
+                color: #4b0537;
+                }
             QPushButton:hover {
-                background-color: pink;
+                background-color: #d78289;
                 color: white;
-            }
+                }
             QPushButton:pressed {
-                background-color: pink;
-            }
-            """
-        )
+                background-color: #c65c69;
+                padding: 9px 14px 7px 16px;  /* shifts content down/right slightly */
+                }
+            """)
 
         self.background_frame_layout.addWidget(gobackbutton_si)
 
@@ -223,28 +228,56 @@ class DisplayDriverProfile(QWidget):
         label.setPixmap(pixmap)
         header_frame_layout.addWidget(label, alignment=Qt.AlignTop)
 
-    def create_edit_profile_button(self):
-        """Creates the edit profile button"""
+    def create_edit_buttons(self):
+        buttons_row=QHBoxLayout()
+
         editprofile_button = QPushButton("Edit Profile")
-        editprofile_button.setMaximumSize(80, 30)
-        editprofile_button.setStyleSheet(
-            """
-
+        editprofile_button.setStyleSheet("""
             QPushButton {
-                background-color: lightpink;
-            }
+                background-color: #FFB6C1;
+                border: none;
+                border-radius: 15px;
+                padding: 8px 15px;
+                font-family: 'Times New Roman';
+                font-size: 10pt;
+                font-weight: 500;
+                color: #4b0537;
+                }
             QPushButton:hover {
-                background-color: pink;
+                background-color: #d78289;
                 color: white;
-            }
+                }
             QPushButton:pressed {
-                background-color: pink;
-            }
-            """
-        )
+                background-color: #c65c69;
+                padding: 9px 14px 7px 16px;  /* shifts content down/right slightly */
+                }
+            """)
 
-        self.background_frame_layout.addWidget(editprofile_button)
+        edit_schedule_button=QPushButton("Edit Schedule")
+        edit_schedule_button.setStyleSheet("""
+            QPushButton {
+                background-color: #FFB6C1;
+                border: none;
+                border-radius: 15px;
+                padding: 8px 15px;
+                font-family: 'Times New Roman';
+                font-size: 10pt;
+                font-weight: 500;
+                color: #4b0537;
+                }
+            QPushButton:hover {
+                background-color: #d78289;
+                color: white;
+                }    
+            QPushButton:pressed {
+                background-color: #c65c69;
+                padding: 9px 14px 7px 16px;  /* shifts content down/right slightly */
+                }
+            """)
 
+        buttons_row.addWidget(editprofile_button)
+        buttons_row.addWidget(edit_schedule_button)
+        self.background_frame_layout.addLayout(buttons_row)
     
 
 if __name__ == "__main__":
