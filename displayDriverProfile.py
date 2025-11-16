@@ -37,10 +37,7 @@ class DisplayDriverProfile(QWidget):
 
                     background-color:#fadad9;
                     padding:30px;
-
-
                 }
-
                 """)
 
         # ====== CREATE ALL SECTIONS ======
@@ -48,7 +45,7 @@ class DisplayDriverProfile(QWidget):
         self.create_go_back_button()
         self.create_header_frame()
         self.create_edit_buttons()
-        
+        #self.create_schedule_frame()
 
     def create_go_back_button(self):
         
@@ -89,13 +86,10 @@ class DisplayDriverProfile(QWidget):
         header_frame_layout.setContentsMargins(0, 0, 0, 0)
         header_frame_layout.setSpacing(30)
         header_frame.setStyleSheet("""
-
                 QFrame{
-                    
                     border-radius:20px;
                     padding:0px; /*put this to 0 bec frames have an automatic padding added which we dnt need in this case*/
                 }
-
                 """)
         header_frame.setFixedHeight(200)
 
@@ -108,18 +102,12 @@ class DisplayDriverProfile(QWidget):
         info_frame.setLayout(info_frame_layout)
         info_frame_layout.setSpacing(15)
         info_frame.setStyleSheet("""
-
                 QFrame{
-
                     background-color:#f3c3c5;
                     border-radius:20px;
                     padding:10px;
-
-
                 }
-
                 """)
-
         info_frame.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
 
         # ====== THE NAME LABEL ======
@@ -129,8 +117,8 @@ class DisplayDriverProfile(QWidget):
             QLabel {
                     color:"#4b0537";
                     background:transparent;
-                                 }
-                                 """)
+                }
+        """)
         name_label.setFont(QFont("Times New Roman", 25))
 
         # ====== NAME + STARS ======
@@ -138,10 +126,8 @@ class DisplayDriverProfile(QWidget):
         name_stars_frame = QFrame()
         name_stars_layout = QVBoxLayout()
         name_stars_frame.setLayout(name_stars_layout)
-
         name_stars_layout.setContentsMargins(5, 5, 5, 5)
         name_stars_layout.setSpacing(8)
-
         name_stars_layout.addWidget(name_label, alignment=Qt.AlignHCenter)
 
         # ====== RATING STARS ======
@@ -155,11 +141,11 @@ class DisplayDriverProfile(QWidget):
         except Exception as e:
             print("Error fetching rating:", e)
             driver_rating = 0.0
-
+        
+        ######################why is the rating an int? stars can be partially filled
         stars = RatingStars(int(driver_rating), max_stars=5, star_size=22, color="#d481a1")
         name_stars_layout.addWidget(stars, alignment=Qt.AlignHCenter)
         name_stars_layout.addStretch()
-
         info_frame_layout.addWidget(name_stars_frame, alignment=Qt.AlignVCenter | Qt.AlignHCenter)
 
         # ====== ABOUT ME FRAME ======
@@ -168,7 +154,6 @@ class DisplayDriverProfile(QWidget):
         AboutMe_frame_layout = QVBoxLayout()
         AboutMe_frame.setLayout(AboutMe_frame_layout)
         AboutMe_frame_layout.setSpacing(10)
-
         AboutMe_frame.setStyleSheet("""
             QFrame{
                 background-color:#e0959c;
@@ -202,7 +187,6 @@ class DisplayDriverProfile(QWidget):
         AboutMe_frame_layout.addWidget(aboutMe_label)
 
         info_frame_layout.addWidget(AboutMe_frame, alignment=Qt.AlignVCenter | Qt.AlignLeft)
-
         header_frame_layout.addWidget(info_frame, alignment=Qt.AlignTop | Qt.AlignLeft)
 
         # ====== WEATHER API ======
@@ -222,7 +206,6 @@ class DisplayDriverProfile(QWidget):
         # ====== LOGO ======
 
         label = QLabel()
-
         pixmap = QPixmap("logo.png")
         pixmap = pixmap.scaled(250, 250, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         label.setPixmap(pixmap)
