@@ -6,6 +6,7 @@ import sys
 import socket
 import json
 import UI_buttons
+import p2p_chat
 
 class chatWindow(QWidget):
 
@@ -13,6 +14,10 @@ class chatWindow(QWidget):
 
         super().__init__()
 
+        self.p2p=p2p_node
+        self.my_email=my_email
+        self.peer_email=peer_email
+        self.ride_id=ride_id
 
         self.textwidget=QLabel(" ")
         self.last_reply=" "
@@ -26,7 +31,7 @@ class chatWindow(QWidget):
         self.frame_2.setLayout(self.layout_2)
         self.frame_1.setLayout(self.layout_1)
 
-        self.scroll_area = QScrollArea()
+        self.scroll_area=QScrollArea()
         self.scroll_area.setWidget(self.frame_1)
         self.scroll_area.setWidgetResizable(True)
         self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -64,9 +69,9 @@ class chatWindow(QWidget):
 
 
     def on_send_button_click(self, text, client, emailofR):
-        
-        self.pushUpChatBubble(text, "send")
-        client.send_message(text, emailofR, self.textwidget)
+        self.pushUpChatBubble(text, "sending")
+        self.p2p.send_message(text, emailofR, self.textwidget)
+        self.input_line.clear()
 
 
     def on_message_recieve(self, text):
@@ -80,7 +85,7 @@ class chatWindow(QWidget):
     def pushUpChatBubble(self, text, type_):
         message_frame = QFrame()
 
-        if type_=="send":
+        if type_=="sending":
             message_frame.setStyleSheet("""
                 QFrame {
                     background-color: #fd99b3;
@@ -102,7 +107,8 @@ class chatWindow(QWidget):
 
         message_layout.addWidget(message_itself)
         self.layout_1.addWidget(message_frame)
-        bar = self.scroll_area.verticalScrollBar()
+
+        bar=self.scroll_area.verticalScrollBar()
         bar.setValue(bar.maximum())
 
 

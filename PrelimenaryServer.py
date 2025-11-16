@@ -248,7 +248,7 @@ def handle_client(conn, addr):
             }
             conn.send(json.dumps(reply).encode('utf-8'))
 
-
+        
 
         #elif ['Purpose']=='Requesting ride':
             #send to all drivers the request, passenger info and passenger IP for peer to peer
@@ -258,15 +258,7 @@ def handle_client(conn, addr):
         #elif [purpose]=='accept ride'
             #conn.send cursor.execute(accountinfo), cursor.execute(drivers)
             #store driver's port number/IP
-            
 
-        if message['Purpose']=='Chat':
-
-            a=message['Email']
-
-            if message['Direction']=='Sending':
-                outgoing_message={'Purpose':'Sending message', 'Message':f'{message['Message']}'}
-                connected[a].send(outgoing_message)
 
 
 
