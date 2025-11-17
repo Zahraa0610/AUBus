@@ -266,7 +266,7 @@ class DisplayDriverProfile(QWidget):
         
 
     def create_schedule_frame(self):
-        self.schedule_widget = ScheduleDisplayWidget(self.client.request_schdule(self.email).decode('utf-8'))
+        self.schedule_widget = ScheduleDisplayWidget(self.client.request_schedule(self.email).decode('utf-8'))
         self.background_frame_layout.addWidget(self.schedule_widget)
     
     
