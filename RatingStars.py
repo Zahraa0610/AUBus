@@ -6,7 +6,7 @@ from PyQt5.QtCore import Qt, QPointF
 class RatingStars(QWidget):
     """Widget that displays rating as stars (supports partial stars)"""
     
-    def __init__(self, rating, max_stars=5, star_size=20, color="#c65c69", parent=None):
+    def __init__(self, rating, max_stars=5, star_size=20, color="#b94c88", parent=None):
         """
         Args:
             rating (float): The rating value (e.g., 4.5)
@@ -20,7 +20,7 @@ class RatingStars(QWidget):
         self.max_stars = max_stars
         self.star_size = star_size
         self.color = QColor(color)
-        self.empty_color = QColor("#d3d3d3")  # Light gray for empty stars
+        self.empty_color = QColor("#b38da9")  # Light gray for empty stars
         
         # Calculate widget size
         spacing = 2

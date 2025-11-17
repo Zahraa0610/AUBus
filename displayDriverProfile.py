@@ -8,6 +8,7 @@ from weatherWidget import WeatherWidget
 import UI_buttons
 import MainClient
 from ScheduleDisplayWidget import ScheduleDisplayWidget
+from NotificationsFrame import NotificationsWidget
 
 
 class DisplayDriverProfile(QWidget):
@@ -40,14 +41,32 @@ class DisplayDriverProfile(QWidget):
                     padding:30px;
                 }
                 """)
+        
+        # ====== SCHEDULE AND NOTIFICATIONS FRAME ======
+        
+        self.schedule_and_notifications_frame=QFrame()
+        self.schedule_and_notifications_layout=QHBoxLayout()
+        self.schedule_and_notifications_frame.setLayout(self.schedule_and_notifications_layout)
+        self.schedule_and_notifications_frame.setContentsMargins(0,0,0,0)
+        self.schedule_and_notifications_layout.setSpacing(15)
 
-        # ====== CREATE ALL SECTIONS ======
+        self.schedule_and_notifications_frame.setStyleSheet("""
+                QFrame{
+                    background-color: transparent;
+                    padding: 0px;
+                }
+                """)
+
+        # ====== CREATE ALL SECTIONS THROUGH THEIR FUNCTION CALLS ======
 
         self.create_go_back_button()
         self.create_header_frame()
         self.create_edit_buttons()
         self.create_schedule_frame()
-        #self.create_notifications_frame()
+        self.create_notifications_frame()
+
+        #add schedule and notifications widget at the end
+        self.background_frame_layout.addWidget(self.schedule_and_notifications_frame)
 
     def create_go_back_button(self):
         
@@ -144,8 +163,7 @@ class DisplayDriverProfile(QWidget):
             print("Error fetching rating:", e)
             driver_rating = 0.0
         
-        ######################why is the rating an int? stars can be partially filled
-        stars = RatingStars(int(driver_rating), max_stars=5, star_size=22, color="#d481a1")
+        stars = RatingStars(float(driver_rating), max_stars=5, star_size=22, color="#d481a1")
         name_stars_layout.addWidget(stars, alignment=Qt.AlignHCenter)
         name_stars_layout.addStretch()
         info_frame_layout.addWidget(name_stars_frame, alignment=Qt.AlignVCenter | Qt.AlignHCenter)
@@ -267,7 +285,17 @@ class DisplayDriverProfile(QWidget):
 
     def create_schedule_frame(self):
         self.schedule_widget = ScheduleDisplayWidget(self.client.request_schdule(self.email).decode('utf-8'))
-        self.background_frame_layout.addWidget(self.schedule_widget)
+        self.schedule_and_notifications_layout.addWidget(self.schedule_widget)
+
+    def create_notifications_frame(self):
+
+        self.notifications = NotificationsWidget()
+        self.notifications.add_notification("Lina Haidar", 4.8, "lh44@mail.aub.edu")
+        self.notifications.add_notification("Karim Ch.", 3.9, "kc22@mail.aub.edu")
+        self.notifications.add_notification("Sara Mahmoud", 4.5, "sm99@mail.aub.edu")
+        self.notifications.add_notification("Omar Hassan", 4.2, "oh77@mail.aub.edu")
+        self.notifications.add_notification("Nour Ali", 4.9, "na55@mail.aub.edu")
+        self.schedule_and_notifications_layout.addWidget(self.notifications)
     
     
 
