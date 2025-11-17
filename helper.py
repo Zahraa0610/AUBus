@@ -46,7 +46,7 @@ cursor.execute("DELETE FROM driverschedules")
 cursor.execute("DELETE FROM ratings")
 """
 
-L=[]
+"""L=[]
 for i in range(7,12):
     L.append(f'{i}:00AM --> {i+1}:00AM')
     if i==12:
@@ -55,7 +55,9 @@ for j in range(1,8):
     L.append(f'{j}:00PM --> {j+1}:00PM')
 
 
-print(L)
+print(L)"""
+
+cursor.execute("""DROP TABLE IF EXISTS usersbyname""")
 
 
 db.commit()
