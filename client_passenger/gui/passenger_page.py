@@ -436,6 +436,7 @@ class PassengerPage(QWidget):
 
         accepted = [b for b in bookings if b.get("status") == "accepted"]
         self._populate_offers_table(accepted)
+    
 
     def _populate_offers_table(self, bookings):
         """

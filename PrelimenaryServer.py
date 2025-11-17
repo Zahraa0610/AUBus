@@ -14,6 +14,21 @@ connected={} #will store values of the form email-->socket
 
 db=sqlite3.connect('aubus_database', check_same_thread=False)
 cursor=db.cursor()
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS bookings (
+    booking_id      TEXT PRIMARY KEY,
+    ride_id         TEXT,
+    driver_email    TEXT NOT NULL,
+    passenger_email TEXT NOT NULL,
+    origin          TEXT NOT NULL,
+    destination     TEXT NOT NULL,
+    date            TEXT NOT NULL,
+    time            TEXT NOT NULL,
+    status          TEXT NOT NULL
+)
+""")
+db.commit()
+
 #cursor.execute("""CREATE TABLE users (Email TEXT NOT NULL, Password TEXT NOT NULL)""") #in this table we store emails and passwords
 #cursor.execute("""CREATE TABLE usersbyname(Email TEXT NOT NULL, FirstName TEXT NOT NULL, LastName TEXT NOT NULL)""") #in this table we're mapping emails to real names
 #cursor.execute("""CREATE TABLE drivers(Email TEXT NOT NULL, FirstName TEXT NOT NULL, LastName TEXT NOT NULL)""")
@@ -218,48 +233,161 @@ def handle_client(conn, addr):
             cursor.execute("""UPDATE accountinfo SET aboutme =:val WHERE Email=:email""", {"val":b, "email":a})
             db.commit()
 
-        elif message['Purpose'] == 'SearchForRide':
+        elif message["Purpose"] == "SearchForRide":
             print("Passenger ride request received:", message)
-            # TODO: save in DB, notify drivers, etc.
-            reply = {"ok": True}
-            conn.send(json.dumps(reply).encode('utf-8'))
 
-        elif message['Purpose'] == 'MyBookings':
-            email = message.get('email', '')
+            origin = message.get("origin", "")
+            destination = message.get("destination", "")
+            time_from = message.get("time_from", "")
+            time_to = message.get("time_to", "")
+            min_rating = float(message.get("min_rating", 0))
+            driver_first_name = message.get("driver_first_name", "").strip()
+            date = message.get("date", "")
+            direction = message.get("Direction", "Any")
+            passenger_email = message.get("passenger_email", "")
+
+            # 1) fetch all drivers with their rating + area
+            cursor.execute("""
+                SELECT d.Email,
+                       d.FirstName,
+                       COALESCE(r.rating, 0) AS rating,
+                       COALESCE(a.Area, '')  AS area
+                FROM drivers d
+                LEFT JOIN ratings     r ON r.Email = d.Email
+                LEFT JOIN accountinfo a ON a.Email = d.Email
+            """)
+            rows = cursor.fetchall()
+
+            import uuid
+
+            matches = []
+
+            for driver_email, first_name, rating, area in rows:
+                # --- filter by min rating ---
+                if rating < min_rating:
+                    continue
+
+                # --- filter by driver first name if provided (exact, case-insensitive) ---
+                if driver_first_name and first_name.lower() != driver_first_name.lower():
+                    continue
+
+                # --- simple area filter based on direction ---
+                if direction == "FromAUB":
+                    # driver lives near destination
+                    if area and area.lower() != destination.lower():
+                        continue
+                elif direction == "ToAUB":
+                    # driver lives near origin
+                    if area and area.lower() != origin.lower():
+                        continue
+                else:
+                    # "Any" → no area filter
+                    pass
+
+                matches.append((driver_email, first_name, rating))
+
+            print("Matched drivers:", matches)
+
+            # 2) For each matching driver, create a booking row
+            for driver_email, first_name, rating in matches:
+                booking_id = "B" + uuid.uuid4().hex[:6].upper()
+                ride_id = "R_" + booking_id
+                ride_time = time_from or "08:00"   # simple choice for now
+
+                cursor.execute("""
+                    INSERT INTO bookings (
+                        booking_id, ride_id, driver_email, passenger_email,
+                        origin, destination, date, time, status
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    booking_id,
+                    ride_id,
+                    driver_email,
+                    passenger_email,
+                    origin,
+                    destination,
+                    date,
+                    ride_time,
+                    "accepted"       # 🔴 we treat them as already accepted for now
+                ))
+
+            db.commit()
+
+            reply = {"ok": True}
+            conn.send(json.dumps(reply).encode("utf-8"))
+
+
+        elif message["Purpose"] == "MyBookings":
+            email = message.get("email", "")
             print("MyBookings requested for", email)
-            # fake request
-            # build this list from database.
-            fake_booking = {
-                "booking_id": "B123",
-                "ride_id": "R001",
-                "status": "accepted",          
-                "origin": "Achrafye",
-                "destination": "AUB",
-                "date": "2025-11-18",
-                "time": "08:00",
-                "driver_first_name": "Test Driver",
-                "driver_rating": 4.5,
-            }
+
+            cursor.execute("""
+                SELECT b.booking_id,
+                       b.ride_id,
+                       b.origin,
+                       b.destination,
+                       b.date,
+                       b.time,
+                       b.status,
+                       u.FirstName,
+                       COALESCE(r.rating, 0) AS rating
+                FROM bookings b
+                JOIN drivers    d ON d.Email = b.driver_email
+                JOIN usersbyname u ON u.Email = d.Email
+                LEFT JOIN ratings r ON r.Email = d.Email
+                WHERE b.passenger_email = :email
+            """, {"email": email})
+            rows = cursor.fetchall()
+
+            bookings = []
+            for row in rows:
+                (booking_id, ride_id, origin, destination,
+                 date, time_str, status, driver_first_name, driver_rating) = row
+
+                bookings.append({
+                    "booking_id": booking_id,
+                    "ride_id": ride_id,
+                    "status": status,
+                    "origin": origin,
+                    "destination": destination,
+                    "date": date,
+                    "time": time_str,
+                    "driver_first_name": driver_first_name,
+                    "driver_rating": float(driver_rating),
+                })
 
             reply = {
                 "ok": True,
-                "bookings": [fake_booking]
+                "bookings": bookings
             }
-            conn.send(json.dumps(reply).encode('utf-8'))
+            conn.send(json.dumps(reply).encode("utf-8"))
 
-        elif message['Purpose'] == 'RequestBooking':
-            # Passenger confirms which accepted booking / driver they choose
-            booking_id = message.get('ride_id', '')
-            passenger_email = message.get('passenger_email', '')
+        elif message["Purpose"] == "RequestBooking":
+            booking_id = message.get("ride_id", "")
+            passenger_email = message.get("passenger_email", "")
             print("Passenger", passenger_email, "confirmed booking", booking_id)
 
-            # TODO later: mark this booking as 'confirmed' in DB, cancel others, etc.
+            # Set chosen booking to 'confirmed'
+            cursor.execute("""
+                UPDATE bookings
+                SET status = 'confirmed'
+                WHERE booking_id = :bid AND passenger_email = :email
+            """, {"bid": booking_id, "email": passenger_email})
+
+            # Optionally cancel all other bookings for this passenger
+            cursor.execute("""
+                UPDATE bookings
+                SET status = 'cancelled'
+                WHERE passenger_email = :email AND booking_id != :bid
+            """, {"email": passenger_email, "bid": booking_id})
+
+            db.commit()
 
             reply = {
                 "ok": True,
                 "BookingId": booking_id,
             }
-            conn.send(json.dumps(reply).encode('utf-8'))
+            conn.send(json.dumps(reply).encode("utf-8"))
 
         
 

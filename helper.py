@@ -10,6 +10,20 @@ cursor=db.cursor()
 #db.commit()
 #db.close()
 
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS bookings (
+    booking_id      TEXT PRIMARY KEY,
+    ride_id         TEXT,
+    driver_email    TEXT NOT NULL,
+    passenger_email TEXT NOT NULL,
+    origin          TEXT NOT NULL,
+    destination     TEXT NOT NULL,
+    date            TEXT NOT NULL,   -- "YYYY-MM-DD"
+    time            TEXT NOT NULL,   -- "HH:MM"
+    status          TEXT NOT NULL    -- 'accepted', 'confirmed', 'cancelled','pending'
+)
+""")
+
 
 def print_table(cursor, table_name):
     """
@@ -37,6 +51,8 @@ print_table(cursor, "accountinfo")
 print_table(cursor, "drivers")
 print_table(cursor, "driverschedules")
 print_table(cursor, "ratings")
+print_table(cursor, "bookings")
+
 
 """
 cursor.execute("DELETE FROM users")
@@ -58,7 +74,7 @@ for j in range(1,8):
 
 print(L)"""
 
-cursor.execute("""DROP TABLE IF EXISTS usersbyname""")
+#cursor.execute("""DROP TABLE IF EXISTS usersbyname""")
 
 
 db.commit()
