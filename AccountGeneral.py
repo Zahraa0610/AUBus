@@ -111,11 +111,33 @@ class AccountGeneral(QWidget):
     
 
     def on_passenger_button_click(self, email):
+        first = self.client.request_first_name(email).decode('utf-8')
+        last = self.client.request_last_name(email).decode('utf-8')
+        full_name = f"{first} {last}"
+        xp_balance = 0  # still fake
+
+        # get rating from server
+        rating_bytes = self.client.request_rating(email)
+        try:
+            rating_str = rating_bytes.decode('utf-8')
+            passenger_rating = float(rating_str)
+        except Exception:
+            passenger_rating = 0.0
+
         self.passenger_client = PassengerClient(host="localhost", port=5008)
         self.passenger_client.connect()
 
-        self.passenger_page = PassengerPage(self.passenger_client, email, self)
-        UI_buttons.onClickGBB(self, self.passenger_page)
+        self.passenger_page = PassengerPage(
+            client=self.passenger_client,
+            passenger_email=email,
+            parent=self,
+            display_name=full_name,
+            xp_balance=xp_balance,
+            passenger_rating=passenger_rating,
+        )
+        self.passenger_page.show()
+        self.hide()
+
 
     def on_driver_button_click(self, client ,email):
         if client.request_is_driver(email)==True:

@@ -10,6 +10,7 @@ cursor=db.cursor()
 #db.commit()
 #db.close()
 
+
 def print_table(cursor, table_name):
     """
     Prints the contents of a table with column names.

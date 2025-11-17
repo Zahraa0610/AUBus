@@ -3,11 +3,17 @@
 from PyQt5.QtWidgets import (
     QWidget, QLabel, QVBoxLayout, QHBoxLayout, QFrame,
     QLineEdit, QComboBox, QDoubleSpinBox, QTimeEdit, QDateEdit,
-    QPushButton, QTableWidget, QTableWidgetItem, QHeaderView
+    QPushButton, QTableWidget, QTableWidgetItem, QHeaderView,QMessageBox
 )
 from PyQt5.QtGui import QFont
 from PyQt5.QtCore import Qt
 import UI_buttons
+from RatingStars import RatingStars
+from PyQt5.QtGui import QDesktopServices
+from PyQt5.QtCore import QUrl
+from client_passenger.gui.map_window import MapWindow
+
+
 
 
 PLACES = [
@@ -19,21 +25,27 @@ PLACES = [
 
 
 class PassengerPage(QWidget):
-    def __init__(self, client=None, passenger_email=None, parent=None):
+    def __init__(self, client=None, passenger_email=None, parent=None, display_name=None, xp_balance=0, passenger_rating=None):
         super().__init__()
 
         self.client = client
         self.passenger_email = passenger_email
         self.session = None
         self.main_window = parent  # AccountGeneral window
+        self.display_name= display_name or "loading"
+        self.xp_balance=xp_balance
+        self.passenger_rating = passenger_rating
+        self._current_bookings = {}
+        self._current_bookings = {}
+        self._last_confirmed_booking_id = None
+
 
         self.setWindowTitle("Passenger - AUBus")
         self.setMinimumSize(900, 600)
 
-        # ====== ROOT LAYOUT ======
         root_layout = QVBoxLayout(self)
 
-        # --- Top bar with Back button ---
+        #back button
         top_bar = QHBoxLayout()
         self.back_button = QPushButton("< Back")
         self.back_button.clicked.connect(self.on_back_clicked)
@@ -41,103 +53,140 @@ class PassengerPage(QWidget):
         top_bar.addStretch(1)
         root_layout.addLayout(top_bar)
 
-        # --- Three main columns ---
+        
         columns_layout = QHBoxLayout()
         root_layout.addLayout(columns_layout, stretch=1)
 
-        # LEFT: request form panel
+        #left panel(parameters)
         left_frame = self._build_request_panel()
         columns_layout.addWidget(left_frame, stretch=2)
 
-        # MIDDLE: offers table (drivers who accepted)
+        # middle(list panel)
         middle_frame = self._build_offers_panel()
         columns_layout.addWidget(middle_frame, stretch=3)
 
-        # RIGHT: passenger info + upcoming ride + history + map
+        # right(info+history+map)
         right_frame = self._build_status_panel()
         columns_layout.addWidget(right_frame, stretch=2)
 
-    # ------------------------------------------------------------------
-    # Left column: request filters (form sent to drivers)
-    # ------------------------------------------------------------------
-    def _build_request_panel(self) -> QFrame:
+    #left extended 
+    def _build_request_panel(self):
         frame = QFrame()
         layout = QVBoxLayout(frame)
 
         frame.setStyleSheet("""
             QFrame {
                 background-color: #fde9df;
-                padding: 10px;
+                padding: 18px;
+                border-radius: 16px;
+            }
+            QLineEdit, QComboBox, QTimeEdit, QDateEdit, QDoubleSpinBox {
+                background-color: #fff6f8;
+                border: 1px solid #f5c1c8;
+                border-radius: 8px;
+                padding: 4px 8px;
+            }
+            QLineEdit:focus, QComboBox:focus, QTimeEdit:focus,
+            QDateEdit:focus, QDoubleSpinBox:focus {
+                border: 1px solid #f08ca5;
+                outline: none;
+            }
+            QPushButton#requestButton {
+                background-color: #f08ca5;
+                color: white;
                 border-radius: 10px;
+                padding: 6px 0;
+            }
+            QPushButton#requestButton:hover {
+                background-color: #ff9eb6;
+            }
+            QPushButton#requestButton:pressed {
+                background-color: #e87898;
             }
         """)
 
         title = QLabel("Request a ride")
-        title.setFont(QFont("Courier", 12, QFont.Bold))
+        title.setFont(QFont("Courier", 14, QFont.Bold))
         layout.addWidget(title)
+        layout.addSpacing(4)
+
+        """subtitle = QLabel("Tell us what you need and we’ll find matching drivers.")
+        subtitle.setWordWrap(True)
+        subtitle.setStyleSheet("color: #6b6b6b;")
+        subtitle.setFont(QFont("Courier", 9))
+        layout.addWidget(subtitle)
+        layout.addSpacing(10)"""
 
         # Driver first name (optional filter)
+        driver_label = QLabel("Driver first name (optional)")
+        layout.addWidget(driver_label)
         self.driver_name_edit = QLineEdit()
-        self.driver_name_edit.setPlaceholderText("Driver first name (optional)")
         layout.addWidget(self.driver_name_edit)
 
-        # Direction: Any / From AUB / To AUB
+        # Direction
+        direction_label = QLabel("Direction")
+        layout.addWidget(direction_label)
         self.direction_box = QComboBox()
         self.direction_box.addItems(["Any", "From AUB", "To AUB"])
         layout.addWidget(self.direction_box)
 
-        # Place (location from your list)
+        # Place
+        place_label = QLabel("Area")
+        layout.addWidget(place_label)
         self.place_box = QComboBox()
         self.place_box.addItems(PLACES)
         layout.addWidget(self.place_box)
 
         # Time range
+        time_label = QLabel("Time window")
+        layout.addWidget(time_label)
+
+        time_row = QHBoxLayout()
         self.time_from_edit = QTimeEdit()
         self.time_from_edit.setDisplayFormat("HH:mm")
         self.time_from_edit.setToolTip("Earliest time")
-        layout.addWidget(self.time_from_edit)
 
         self.time_to_edit = QTimeEdit()
         self.time_to_edit.setDisplayFormat("HH:mm")
         self.time_to_edit.setToolTip("Latest time")
-        layout.addWidget(self.time_to_edit)
+
+        time_row.addWidget(self.time_from_edit)
+        dash = QLabel("to")
+        dash.setAlignment(Qt.AlignCenter)
+        time_row.addWidget(dash)
+        time_row.addWidget(self.time_to_edit)
+        layout.addLayout(time_row)
 
         # Date
+        date_label = QLabel("Date")
+        layout.addWidget(date_label)
         self.date_edit = QDateEdit()
         self.date_edit.setDisplayFormat("dd.MM.yyyy")
         self.date_edit.setCalendarPopup(True)
         layout.addWidget(self.date_edit)
 
-        # Min rating (float)
+        # Min rating
+        rating_label = QLabel("Minimum driver rating")
+        layout.addWidget(rating_label)
         self.min_rating_spin = QDoubleSpinBox()
         self.min_rating_spin.setRange(0.0, 5.0)
         self.min_rating_spin.setSingleStep(0.5)
-        self.min_rating_spin.setPrefix("Min rating: ")
+        self.min_rating_spin.setDecimals(1)
         layout.addWidget(self.min_rating_spin)
+
+        layout.addSpacing(10)
 
         # Request button
         self.request_button = QPushButton("Request")
-        self.request_button.setStyleSheet("""
-            QPushButton {
-                background-color: lightpink;
-            }
-            QPushButton:hover {
-                background-color: pink;
-                color: white;
-            }
-            QPushButton:pressed {
-                background-color: pink;
-            }
-        """)
-        layout.addWidget(self.request_button)
+        self.request_button.setObjectName("requestButton")
         self.request_button.clicked.connect(self.on_request_clicked)
+        layout.addWidget(self.request_button)
 
         layout.addStretch(1)
         return frame
 
-    # ------------------------------------------------------------------
-    # Middle column: offers table (drivers who accepted)
-    # ------------------------------------------------------------------
+
+    #middle extended
     def _build_offers_panel(self) -> QFrame:
         frame = QFrame()
         layout = QVBoxLayout(frame)
@@ -146,11 +195,37 @@ class PassengerPage(QWidget):
             QFrame {
                 background-color: #fadad9;
                 padding: 10px;
+                border-radius: 16px;
+            }
+            QPushButton#refreshButton {
+                background-color: #fdfdfd;
                 border-radius: 10px;
+                border: 1px solid #e0dede;
+                padding: 4px 10px;
+            }
+            QPushButton#refreshButton:hover {
+                background-color: #f7f4f4;
+            }
+            QPushButton#refreshButton:pressed {
+                background-color: #ece7e7;
+            }
+            QComboBox#sortCombo {
+                background-color: #fdfdfd;
+                border-radius: 10px;
+                border: 1px solid #e0dede;
+                padding: 2px 8px;
+            }
+            QComboBox#sortCombo::drop-down {
+                border: none;
+            }
+            QTableWidget {
+                background-color: #fadad9;
+                border: none;
+                gridline-color: #f2b9c4;
             }
         """)
 
-        # Top bar: "Offers" + refresh button + (optional) sort box
+        #upper part
         top_row = QHBoxLayout()
 
         offers_label = QLabel("Drivers who accepted your request")
@@ -158,16 +233,11 @@ class PassengerPage(QWidget):
 
         self.sort_box = QComboBox()
         self.sort_box.addItems(["Driver name (A–Z)", "Time", "Rating"])
+        self.sort_box.setObjectName("sortCombo")
+        self.sort_box.currentIndexChanged.connect(self.on_sort_changed)
 
         self.refresh_offers_button = QPushButton("Refresh offers")
-        self.refresh_offers_button.setStyleSheet("""
-            QPushButton {
-                background-color: white;
-            }
-            QPushButton:hover {
-                background-color: #f5c1c8;
-            }
-        """)
+        self.refresh_offers_button.setObjectName("refreshButton")
         self.refresh_offers_button.clicked.connect(self.on_refresh_offers_clicked)
 
         top_row.addWidget(offers_label)
@@ -177,21 +247,25 @@ class PassengerPage(QWidget):
 
         layout.addLayout(top_row)
 
-        # Table: Driver | Rating | Time | Info | Accept
+        
         self.rides_table = QTableWidget(0, 5)
         self.rides_table.setHorizontalHeaderLabels(
             ["Driver", "Rating", "Time", "Info", "Accept"]
         )
+
         header = self.rides_table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.Stretch)
+        header.setVisible(False)               # 🔸 hides the white header bar
+
+        self.rides_table.verticalHeader().setVisible(False)
+
+        self.rides_table.setSortingEnabled(True)
 
         layout.addWidget(self.rides_table)
 
         return frame
 
-    # ------------------------------------------------------------------
-    # Right column: passenger info, upcoming ride, map, history
-    # ------------------------------------------------------------------
+    #right extended
     def _build_status_panel(self) -> QFrame:
         frame = QFrame()
         layout = QVBoxLayout(frame)
@@ -202,6 +276,23 @@ class PassengerPage(QWidget):
                 padding: 10px;
                 border-radius: 10px;
             }
+            QPushButton#secondaryButton {
+                background-color: #fdfdfd;
+                border-radius: 12px;
+                border: 1px solid #e0dede;
+                padding: 6px 0;
+            }
+            QPushButton#secondaryButton:hover {
+                background-color: #f7f4f4;
+            }
+            QPushButton#secondaryButton:pressed {
+                background-color: #ece7e7;
+            }
+            QPushButton#secondaryButton:disabled {
+                background-color: #f5f3f3;
+                color: #aaaaaa;
+                border: 1px solid #e7e2e2;
+            }
         """)
 
         # Passenger info
@@ -209,12 +300,17 @@ class PassengerPage(QWidget):
         info_title.setFont(QFont("Courier", 12, QFont.Bold))
         layout.addWidget(info_title)
 
-        self.name_label = QLabel("Name: (loading)")
-        self.rating_label = QLabel("Rating: -")
-        self.xp_label = QLabel("XP: 0")
-
+        # Name
+        self.name_label = QLabel(f"Name: {self.display_name}")
         layout.addWidget(self.name_label)
-        layout.addWidget(self.rating_label)
+
+        # Stars rating
+        rating_value = self.passenger_rating if self.passenger_rating is not None else 0.0
+        self.rating_stars = RatingStars(rating_value, star_size=22, color="#c65c69")
+        layout.addWidget(self.rating_stars)
+
+        # XP
+        self.xp_label = QLabel(f"XP: {self.xp_balance}")
         layout.addWidget(self.xp_label)
 
         layout.addSpacing(20)
@@ -228,42 +324,48 @@ class PassengerPage(QWidget):
         self.upcoming_info_label.setWordWrap(True)
         layout.addWidget(self.upcoming_info_label)
 
+        layout.addSpacing(10)
+
         # Chat button (disabled until a driver is chosen)
         self.chat_button = QPushButton("Open chat")
         self.chat_button.setEnabled(False)
+        self.chat_button.setObjectName("secondaryButton")
         layout.addWidget(self.chat_button)
 
-        layout.addSpacing(10)
+        layout.addSpacing(8)
 
         # View Map button (disabled until a driver is chosen)
         self.view_map_button = QPushButton("View map")
         self.view_map_button.setEnabled(False)
+        self.view_map_button.setObjectName("secondaryButton")
         self.view_map_button.clicked.connect(self.on_view_map_clicked)
         layout.addWidget(self.view_map_button)
 
-        layout.addSpacing(20)
+        layout.addSpacing(8)
 
         # History button
         self.history_button = QPushButton("History")
+        self.history_button.setObjectName("secondaryButton")
         layout.addWidget(self.history_button)
+        self.history_button.clicked.connect(self.on_history_clicked)
+
 
         layout.addStretch(1)
         return frame
 
-    # ------------------------------------------------------------------
-    # Slots / logic
-    # ------------------------------------------------------------------
+
+
+    #buttons
     def on_back_clicked(self):
         """Return to the general account page."""
         if self.main_window is not None:
             UI_buttons.onClickGBB(self, self.main_window)
 
-    # ----- 1) Request is sent to drivers -----
+    
     def on_request_clicked(self):
         """
         Passenger submits the ride request form.
         This sends the request to the server, which forwards it to matching drivers.
-        List will NOT be shown now; only drivers who accept will appear later.
         """
         if self.client is None or self.passenger_email is None:
             print("No passenger client or email")
@@ -289,8 +391,6 @@ class PassengerPage(QWidget):
         date_str = self.date_edit.date().toString("yyyy-MM-dd")
         min_rating = float(self.min_rating_spin.value())
 
-        # ---- call PassengerClient to send request ----
-        # You must implement send_ride_request(...) on PassengerClient.
         try:
             ok = self.client.send_ride_request(
                 origin=origin,
@@ -319,11 +419,10 @@ class PassengerPage(QWidget):
                 "Failed to send request. Please try again."
             )
 
-    # ----- 2) Refresh accepted drivers list -----
+    # refresh button
     def on_refresh_offers_clicked(self):
         """
-        Ask server which drivers accepted the request (MyBookings).
-        Only show bookings with status == 'accepted'.
+        show bookings with status == 'accepted'.
         """
         if self.client is None or self.passenger_email is None:
             print("No passenger client or email")
@@ -340,16 +439,16 @@ class PassengerPage(QWidget):
 
     def _populate_offers_table(self, bookings):
         """
-        Fill the table with bookings where drivers accepted.
         Each row = one driver, with 'Accept' button for passenger to choose.
         """
         self.rides_table.setRowCount(0)
+        # remember current bookings by id
+        self._current_bookings = {b.get("booking_id", ""): b for b in bookings}
 
         for booking in bookings:
             row = self.rides_table.rowCount()
             self.rides_table.insertRow(row)
 
-            # These keys depend on how your server builds MyBookingsReply.
             driver_name = str(booking.get("driver_first_name", "Driver"))
             rating = float(booking.get("driver_rating", 0.0))
             time_str = str(booking.get("time", ""))
@@ -373,12 +472,11 @@ class PassengerPage(QWidget):
             )
             self.rides_table.setCellWidget(row, 4, accept_btn)
 
-    # ----- 3) Passenger chooses one driver (Accept) -----
+        # re-apply current sort whenever we repopulate
+        self.on_sort_changed(self.sort_box.currentIndex())
+
+
     def on_accept_clicked(self, booking_id: str):
-        """
-        Passenger accepts one of the accepting drivers as the final choice.
-        After this: show upcoming ride + enable chat/map.
-        """
         if self.client is None or self.passenger_email is None:
             return
 
@@ -396,22 +494,166 @@ class PassengerPage(QWidget):
             print("Could not confirm booking:", reply)
             return
 
-        # Update right panel – in the future you can fetch full details again
+        # Remember which booking we confirmed
+        self._last_confirmed_booking_id = booking_id
+
         self.upcoming_info_label.setText(
             f"Upcoming ride confirmed.\nBooking ID: {booking_id}"
         )
 
-        # Enable chat and map
         self.chat_button.setEnabled(True)
         self.view_map_button.setEnabled(True)
 
-    # ----- misc buttons -----
+
+    
     def on_info_clicked(self, booking_id: str):
-        """Open driver info page (to be implemented later)."""
-        print("Info clicked for booking:", booking_id)
-        # later: open your friend's driver profile window here
+        """Show pink-styled details about this ride."""
+        booking = self._current_bookings.get(booking_id)
+        if not booking:
+            print("No booking data for", booking_id)
+            return
+
+        driver = booking.get("driver_first_name", "Driver")
+        rating = booking.get("driver_rating", "-")
+        origin = booking.get("origin", "?")
+        destination = booking.get("destination", "?")
+        date = booking.get("date", "")
+        time = booking.get("time", "")
+        notes = booking.get("notes", "")
+
+        text = (
+            f"Driver: {driver}\n"
+            f"Rating: {rating}\n"
+            f"From: {origin}\n"
+            f"To: {destination}\n"
+            f"Date: {date}  Time: {time}\n"
+            f"Notes: {notes}"
+        )
+
+        msg = QMessageBox(self)
+        msg.setIcon(QMessageBox.Information)
+        msg.setWindowTitle("Ride details")
+        msg.setText(text)
+
+        msg.setStyleSheet("""
+            QMessageBox {
+                background-color: #fde9df;
+            }
+            QMessageBox QLabel {
+                color: #333333;
+                font-size: 11pt;
+            }
+            QMessageBox QPushButton {
+                background-color: #f08ca5;
+                color: white;
+                border-radius: 8px;
+                padding: 4px 12px;
+            }
+            QMessageBox QPushButton:hover {
+                background-color: #ff9eb6;
+            }
+            QMessageBox QPushButton:pressed {
+                background-color: #e87898;
+            }
+        """)
+
+        msg.exec_()
+
+
 
     def on_view_map_clicked(self):
         """Stub for opening a map with the route (to implement later)."""
         print("View map clicked (not implemented yet)")
         # later: open a QWebEngineView or external browser with Google Maps
+    
+    def on_sort_changed(self,index:int):
+        """
+        0:driver(A to Z)
+        1:Time
+        2: Rating(high->low)
+        """
+        if self.rides_table.rowCount()==0:
+            return
+        if index==0:
+            self.rides_table.sortItems(0, Qt.AscendingOrder)
+        elif index==1:
+            self.rides_table.sortItems(2, Qt.AscendingOrder)
+        elif index==2:
+            self.rides_table.sortItems(1, Qt.DescendingOrder)
+
+    def on_history_clicked(self):
+        """Show a simple history of all bookings for this passenger."""
+        if self.client is None or self.passenger_email is None:
+            return
+
+        try:
+            bookings = self.client.my_bookings(self.passenger_email)
+        except AttributeError:
+            print("my_bookings() not implemented on PassengerClient")
+            return
+
+        if not bookings:
+            msg = QMessageBox(self)
+            msg.setWindowTitle("Ride history")
+            msg.setText("You have no bookings yet.")
+            msg.exec_()
+            return
+
+        lines = []
+        for b in bookings:
+            date = b.get("date", "")
+            time = b.get("time", "")
+            origin = b.get("origin", "?")
+            dest = b.get("destination", "?")
+            status = b.get("status", "")
+            lines.append(f"{date} {time}  {origin} → {dest}  [{status}]")
+
+        text = "\n".join(lines)
+
+        msg = QMessageBox(self)
+        msg.setWindowTitle("Ride history")
+        msg.setText(text)
+        msg.setStyleSheet("""
+            QMessageBox {
+                background-color: #fde9df;
+            }
+            QMessageBox QLabel {
+                color: #333333;
+                font-size: 10pt;
+            }
+            QMessageBox QPushButton {
+                background-color: #f08ca5;
+                color: white;
+                border-radius: 8px;
+                padding: 4px 12px;
+            }
+            QMessageBox QPushButton:hover {
+                background-color: #ff9eb6;
+            }
+            QMessageBox QPushButton:pressed {
+                background-color: #e87898;
+            }
+        """)
+        msg.exec_()
+    def on_view_map_clicked(self):
+        """Open Google Maps inside the app."""
+        from client_passenger.gui.map_window import MapWindow
+
+        if not self._last_confirmed_booking_id:
+            print("No confirmed booking")
+            return
+
+        booking = self._current_bookings.get(self._last_confirmed_booking_id)
+        if not booking:
+            print("Booking not found for map")
+            return
+
+        origin = booking.get("origin", "")
+        destination = booking.get("destination", "")
+
+        if not origin or not destination:
+            print("Missing origin or destination")
+            return
+
+        self.map_window = MapWindow(origin, destination, parent=self)
+        self.map_window.show()

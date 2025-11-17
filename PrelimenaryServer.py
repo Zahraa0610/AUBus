@@ -30,12 +30,25 @@ cursor=db.cursor()
 def handle_client(conn, addr):
 
     while True:
-        db=sqlite3.connect('aubus_database', check_same_thread=False)
-        cursor=db.cursor()
+        db = sqlite3.connect('aubus_database', check_same_thread=False)
+        cursor = db.cursor()
 
-        message=conn.recv(1024)
-        message=message.decode('utf-8')
-        message=json.loads(message)
+        try:
+            raw = conn.recv(1024)
+        except ConnectionResetError:
+            print("Client forcibly closed connection:", addr)
+            break
+
+        if not raw:
+            # client closed socket cleanly
+            print("Client disconnected:", addr)
+            break
+
+        try:
+            message = json.loads(raw.decode('utf-8'))
+        except json.JSONDecodeError:
+            print("Got invalid JSON from", addr, ":", raw)
+            break
         print(message)
         print(message['Purpose'])
 
