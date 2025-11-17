@@ -151,7 +151,7 @@ class NotificationsWidget(QWidget):
         container_frame.setLayout(container_layout)
         
         # Title
-        title_label = QLabel("Ride Requests 🚗")
+        title_label = QLabel("Ride Requests")
         title_label.setFont(QFont("Times New Roman", 18, QFont.Bold))
         title_label.setStyleSheet("color: #4b0537; background: transparent;")
         title_label.setAlignment(Qt.AlignCenter)
