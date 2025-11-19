@@ -47,24 +47,18 @@ class Client():
         print("Listener thread stopped")
 
     def _handle_server_message(self, message):
-        """Process JSON messages received from server"""
-        from PyQt5.QtCore import QMetaObject, Qt, Q_ARG
         
         purpose = message.get("Purpose", "")
         
         if purpose == "RideRequestNotification":
             print(f"🔔 Received ride request notification from {message.get('passenger_name')}")
             
-            # Add notification to GUI (thread-safe way)
             if self.notifications_widget:
-                QMetaObject.invokeMethod(
-                    self.notifications_widget,
-                    "add_notification",
-                    Qt.QueuedConnection,
-                    Q_ARG(str, message["passenger_name"]),
-                    Q_ARG(float, float(message["passenger_rating"])),
-                    Q_ARG(str, message["passenger_email"]),
-                    Q_ARG(str, message["booking_id"])
+                self.notifications_widget.add_notification_signal.emit(
+                    message["passenger_name"],
+                    float(message["passenger_rating"]),
+                    message["passenger_email"],
+                    message["booking_id"]
                 )
             else:
                 print("⚠️ No notifications widget set!")
