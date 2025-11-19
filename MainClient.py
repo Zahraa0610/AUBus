@@ -1,4 +1,5 @@
 from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout,QHBoxLayout ,QLineEdit, QTextEdit, QPushButton, QComboBox, QSpinBox, QTabWidget, QFrame, QSpacerItem, QGraphicsDropShadowEffect
+from PyQt5.QtCore import QMetaObject, Qt, Q_ARG
 import socket
 import json
 import AccountGeneral
@@ -11,13 +12,82 @@ class Client():
         self.client=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         server_address=(socket.gethostbyname('localhost'), 5008)
         self.client.connect(server_address)
-        """
+        
         self._alive = True
         self._last_reply = None 
         self.textwidget=None
         self._listener = threading.Thread(target=self._listen_loop, daemon=True)
         self._listener.start()
-        """
+
+    def _listen_loop(self):
+        while self._alive:
+            try:
+                data = self.client.recv(4096)
+                if not data:
+                    print("Server closed connection")
+                    break
+                
+                # Try to parse as JSON
+                try:
+                    message = json.loads(data.decode('utf-8'))
+                    print(f"Received JSON message: {message}")
+                    self._handle_server_message(message)
+                except json.JSONDecodeError:
+                    # Not JSON, it's a simple string response (like "Information correct")
+                    response = data.decode('utf-8')
+                    print(f"Received string response: {response}")
+                    self._last_reply = response
+                    
+            except Exception as e:
+                print(f"Error in listener thread: {e}")
+                if self._alive:
+                    break
+        
+        print("Listener thread stopped")
+
+    def _handle_server_message(self, message):
+        """Process JSON messages received from server"""
+        from PyQt5.QtCore import QMetaObject, Qt, Q_ARG
+        
+        purpose = message.get("Purpose", "")
+        
+        if purpose == "RideRequestNotification":
+            print(f"🔔 Received ride request notification from {message.get('passenger_name')}")
+            
+            # Add notification to GUI (thread-safe way)
+            if self.notifications_widget:
+                QMetaObject.invokeMethod(
+                    self.notifications_widget,
+                    "add_notification",
+                    Qt.QueuedConnection,
+                    Q_ARG(str, message["passenger_name"]),
+                    Q_ARG(float, float(message["passenger_rating"])),
+                    Q_ARG(str, message["passenger_email"]),
+                    Q_ARG(str, message["booking_id"])
+                )
+            else:
+                print("⚠️ No notifications widget set!")
+
+    def accept_ride(self, booking_id):
+        """Driver accepts a ride request"""
+        message = {
+            "Purpose": "DriverAcceptRide",
+            "booking_id": booking_id,
+            "driver_email": self.email
+        }
+        self.client.send(json.dumps(message).encode('utf-8'))
+        print(f"✓ Sent accept for booking {booking_id}")
+
+    def reject_ride(self, booking_id):
+        """Driver rejects a ride request"""
+        message = {
+            "Purpose": "DriverRejectRide",
+            "booking_id": booking_id,
+            "driver_email": self.email
+        }
+        self.client.send(json.dumps(message).encode('utf-8'))
+        print(f"✗ Sent reject for booking {booking_id}")
+            
 
     def onsigninbuttonclick(self,email,password,label,SignInWindow):        
         message={'Purpose':'Client is signing in','Email': f'{email}','Password':f'{password}'}
