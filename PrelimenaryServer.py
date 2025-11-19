@@ -38,6 +38,7 @@ db.commit()
 #cursor.execute("""CREATE TABLE accountinfo(Email TEXT NOT NULL, Area TEXT NOT NULL, AboutMe TEXT NOT NULL)""")
 #cursor.execute("""CREATE TABLE rides(rideID TEXT NOT NULL, Driver TEXT NOT NULL, Passenger TEXT NOT NULL)""")
 #cursor.execute("""CREATE TABLE ratings(email TEXT NOT NULL, rating integer)""")
+cursor.execute("""CREATE TABLE XP(email TEXT NOT NULL, XP integer)""")
 
 
 #db.commit()
