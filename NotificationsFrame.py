@@ -18,7 +18,7 @@ class NotificationItem(QFrame):
         self.sender_email = sender_email
         self.booking_id = booking_id
         self.init_ui()
-        self.add_notification_signal.connect(self.add_notification)
+        #self.add_notification_signal.connect(self.add_notification)
     
     def init_ui(self):
         # Main layout for the notification item
@@ -134,6 +134,7 @@ class NotificationsWidget(QWidget):
         super().__init__()
         self.notifications = []
         self.init_ui()
+        self.add_notification_signal.connect(self.add_notification)
     
     def init_ui(self):
         # Main layout

@@ -13,7 +13,8 @@ class Client():
         self.client=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         server_address=(socket.gethostbyname('localhost'), 5008)
         self.client.connect(server_address)
-        
+        self.email=None
+
         self._alive = True
         self._last_reply = None 
         self.textwidget=None
@@ -87,7 +88,7 @@ class Client():
     def onsigninbuttonclick(self,email,password,label,SignInWindow):        
         message={'Purpose':'Client is signing in','Email': f'{email}','Password':f'{password}'}
         print(message)
-        
+    
         message=json.dumps(message)
         self.client.send(message.encode('utf-8'))
         response=self.client.recv(1024)
@@ -96,6 +97,7 @@ class Client():
 
         if response=="Information correct":
             print("yay!")
+            self.email=email
             label.setText("You have signed in successfully!")
             SignInWindow.hide()
             self.account=AccountGeneral.AccountGeneral(self,email)
@@ -128,6 +130,7 @@ class Client():
                 label.setText("You have made an account successfully!")
                 #client.close()
                 print("Account made")
+                self.email=email
                 RegisterWindow.hide()
                 FirstLogInWindow.show()
             else:                
