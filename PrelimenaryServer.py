@@ -93,7 +93,9 @@ def handle_client(conn, addr):
                 # Check if this user is a driver; if yes, add to connected_drivers table
                 cursor.execute(f"""SELECT exists(SELECT 1 FROM drivers WHERE Email = '{a}')""")
                 is_driver = cursor.fetchone()[0]
+                print(a, is_driver)
                 if is_driver == 1:
+                    print("Adding driver to connected drivers.")
                     connected_drivers[f'{a}'] = conn
 
 

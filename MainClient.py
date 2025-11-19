@@ -4,7 +4,8 @@ import socket
 import json
 import AccountGeneral
 import threading
-
+from NotificationsFrame import NotificationsWidget
+from NotificationsFrame import NotificationItem
 
 class Client():
 
@@ -22,7 +23,7 @@ class Client():
     def _listen_loop(self):
         while self._alive:
             try:
-                data = self.client.recv(4096)
+                data = self.client.recv(1024)
                 if not data:
                     print("Server closed connection")
                     break
