@@ -7,14 +7,15 @@ from RatingStars import RatingStars
 
 class NotificationItem(QFrame):
     # Signals to emit when buttons are clicked
-    accepted = pyqtSignal(str)  # Emits sender's email
-    rejected = pyqtSignal(str)  # Emits sender's email
+    accepted = pyqtSignal(str, str)  # Emits (booking_id, sender_email)
+    rejected = pyqtSignal(str, str)  # Emits (booking_id, sender_email)
     
-    def __init__(self, sender_name, sender_rating, sender_email):
+    def __init__(self, sender_name, sender_rating, sender_email, booking_id):
         super().__init__()
         self.sender_name = sender_name
         self.sender_rating = sender_rating
         self.sender_email = sender_email
+        self.booking_id = booking_id
         self.init_ui()
     
     def init_ui(self):
@@ -110,7 +111,7 @@ class NotificationItem(QFrame):
     def on_accept(self):
         """Called when accept button is clicked"""
         print(f"Accepted request from {self.sender_name} ({self.sender_email})")
-        self.accepted.emit(self.sender_email)
+        self.accepted.emit(self.booking_id, self.sender_email)
         # Remove this notification from view
         self.setParent(None)
         self.deleteLater()
@@ -118,7 +119,7 @@ class NotificationItem(QFrame):
     def on_reject(self):
         """Called when reject button is clicked"""
         print(f"Rejected request from {self.sender_name} ({self.sender_email})")
-        self.rejected.emit(self.sender_email)
+        self.rejected.emit(self.booking_id, self.sender_email)
         # Remove this notification from view
         self.setParent(None)
         self.deleteLater()
@@ -202,7 +203,7 @@ class NotificationsWidget(QWidget):
         # Set minimum height for the widget
         self.setMinimumHeight(300)
     
-    def add_notification(self, sender_name, sender_rating, sender_email):
+    def add_notification(self, sender_name, sender_rating, sender_email, booking_id):
         """
         Add a new notification to the list.
         
@@ -211,7 +212,7 @@ class NotificationsWidget(QWidget):
             sender_rating (float): Their rating out of 5
             sender_email (str): Their email address
         """
-        notification = NotificationItem(sender_name, sender_rating, sender_email)
+        notification = NotificationItem(sender_name, sender_rating, sender_email, booking_id)
         
         # Connect signals to handle accept/reject
         notification.accepted.connect(self.on_request_accepted)
@@ -224,21 +225,21 @@ class NotificationsWidget(QWidget):
         )
         self.notifications.append(notification)
     
-    def on_request_accepted(self, sender_email):
+    def on_request_accepted(self, booking_id, sender_email):
         """
         Called when a request is accepted.
         Override this or connect to it to handle the acceptance logic.
         """
-        print(f"Request accepted for: {sender_email}")
+        print(f"Request accepted for: {sender_email}, booking: {booking_id}")
         # Add your database update logic here
         # e.g., self.client.accept_ride_request(sender_email)
     
-    def on_request_rejected(self, sender_email):
+    def on_request_rejected(self, booking_id, sender_email):
         """
         Called when a request is rejected.
         Override this or connect to it to handle the rejection logic.
         """
-        print(f"Request rejected for: {sender_email}")
+        print(f"Request rejected for: {sender_email}, booking: {booking_id}")
         # Add your database update logic here
         # e.g., self.client.reject_ride_request(sender_email)
     
@@ -250,31 +251,3 @@ class NotificationsWidget(QWidget):
         self.notifications.clear()
 
 
-# Example usage for testing
-if __name__ == "__main__":
-    from PyQt5.QtWidgets import QApplication, QHBoxLayout
-    import sys
-    
-    app = QApplication(sys.argv)
-    
-    # Create a test window with the notifications widget
-    test_window = QWidget()
-    test_layout = QHBoxLayout()
-    test_window.setLayout(test_layout)
-    
-    notifications = NotificationsWidget()
-    
-    # Add some sample notifications
-    notifications.add_notification("Lina Haidar", 4.8, "lh44@mail.aub.edu")
-    notifications.add_notification("Karim Ch.", 3.9, "kc22@mail.aub.edu")
-    notifications.add_notification("Sara Mahmoud", 4.5, "sm99@mail.aub.edu")
-    notifications.add_notification("Omar Hassan", 4.2, "oh77@mail.aub.edu")
-    notifications.add_notification("Nour Ali", 4.9, "na55@mail.aub.edu")
-    
-    test_layout.addWidget(notifications)
-    
-    test_window.setWindowTitle("Notifications Test")
-    test_window.setMinimumSize(500, 600)
-    test_window.show()
-    
-    sys.exit(app.exec_())

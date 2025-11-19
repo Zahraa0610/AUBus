@@ -290,11 +290,14 @@ class DisplayDriverProfile(QWidget):
     def create_notifications_frame(self):
 
         self.notifications = NotificationsWidget()
-        self.notifications.add_notification("Lina Haidar", 4.8, "lh44@mail.aub.edu")
-        self.notifications.add_notification("Karim Ch.", 3.9, "kc22@mail.aub.edu")
-        self.notifications.add_notification("Sara Mahmoud", 4.5, "sm99@mail.aub.edu")
-        self.notifications.add_notification("Omar Hassan", 4.2, "oh77@mail.aub.edu")
-        self.notifications.add_notification("Nour Ali", 4.9, "na55@mail.aub.edu")
+        self.client.notifications_widget=self.notifications
+        self.notifications.on_request_accepted = lambda booking_id, sender_email: self.client.accept_ride(booking_id)
+        self.notifications.on_request_rejected = lambda booking_id, sender_email: self.client.reject_ride(booking_id)
+        #self.notifications.add_notification("Lina Haidar", 4.8, "lh44@mail.aub.edu")
+        #self.notifications.add_notification("Karim Ch.", 3.9, "kc22@mail.aub.edu")
+        #self.notifications.add_notification("Sara Mahmoud", 4.5, "sm99@mail.aub.edu")
+        #self.notifications.add_notification("Omar Hassan", 4.2, "oh77@mail.aub.edu")
+        #self.notifications.add_notification("Nour Ali", 4.9, "na55@mail.aub.edu")
         self.schedule_and_notifications_layout.addWidget(self.notifications)
     
     
