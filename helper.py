@@ -37,11 +37,12 @@ print_table(cursor, "drivers")
 print_table(cursor, "driverschedules")
 print_table(cursor, "ratings")
 
-"""
 cursor.execute("DELETE FROM users")
+
 cursor.execute("DELETE FROM usersbyname")
 cursor.execute("DELETE FROM accountinfo")
 cursor.execute("DELETE FROM drivers")
+"""
 cursor.execute("DELETE FROM driverschedules")
 cursor.execute("DELETE FROM ratings")
 """
@@ -57,7 +58,7 @@ for j in range(1,8):
 
 print(L)"""
 
-cursor.execute("""DROP TABLE IF EXISTS usersbyname""")
+#cursor.execute("""DROP TABLE IF EXISTS usersbyname""")
 
 
 db.commit()

@@ -139,8 +139,9 @@ def handle_client(conn, addr):
 
             elif message['Request type']=='Schedule':
                 cursor.execute("""SELECT * FROM driverschedules WHERE Email = :val""", {"val": message['Email']})
-                answer=cursor.fetchone()
-                conn.send(answer[0].encode('utf-8'))
+                answer=cursor.fetchall()
+                print(answer)
+                conn.send(str(answer).encode('utf-8'))
 
 
             elif message['Request type']=='Rating':

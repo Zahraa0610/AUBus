@@ -114,8 +114,8 @@ class MainPage(QWidget):
         # Load and set image
         label = QLabel(self)
 
-        pixmap = QPixmap("logo.png")
-        pixmap = pixmap.scaled(300, 500, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        pixmap=QPixmap("logo.png")
+        pixmap=pixmap.scaled(300, 500, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         label.setPixmap(pixmap)
 
         label.setScaledContents(True)
