@@ -1,9 +1,11 @@
 from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout,QHBoxLayout ,QLineEdit, QTextEdit, QPushButton, QComboBox, QSpinBox, QTabWidget, QFrame, QSpacerItem, QGraphicsDropShadowEffect
+from PyQt5.QtCore import QMetaObject, Qt, Q_ARG
 import socket
 import json
 import AccountGeneral
 import threading
-
+from NotificationsFrame import NotificationsWidget
+from NotificationsFrame import NotificationItem
 
 class Client():
 
@@ -11,18 +13,82 @@ class Client():
         self.client=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         server_address=(socket.gethostbyname('localhost'), 5008)
         self.client.connect(server_address)
-        """
+        self.email=None
+
         self._alive = True
         self._last_reply = None 
         self.textwidget=None
         self._listener = threading.Thread(target=self._listen_loop, daemon=True)
         self._listener.start()
-        """
+
+    def _listen_loop(self):
+        while self._alive:
+            try:
+                data = self.client.recv(1024)
+                if not data:
+                    print("Server closed connection")
+                    break
+                
+                # Try to parse as JSON
+                try:
+                    message = json.loads(data.decode('utf-8'))
+                    print(f"Received JSON message: {message}")
+                    self._handle_server_message(message)
+                except json.JSONDecodeError:
+                    # Not JSON, it's a simple string response (like "Information correct")
+                    response = data.decode('utf-8')
+                    print(f"Received string response: {response}")
+                    self._last_reply = response
+                    
+            except Exception as e:
+                print(f"Error in listener thread: {e}")
+                if self._alive:
+                    break
+        
+        print("Listener thread stopped")
+
+    def _handle_server_message(self, message):
+        
+        purpose = message.get("Purpose", "")
+        
+        if purpose == "RideRequestNotification":
+            print(f"🔔 Received ride request notification from {message.get('passenger_name')}")
+            
+            if self.notifications_widget:
+                self.notifications_widget.add_notification_signal.emit(
+                    message["passenger_name"],
+                    float(message["passenger_rating"]),
+                    message["passenger_email"],
+                    message["booking_id"]
+                )
+            else:
+                print("⚠️ No notifications widget set!")
+
+    def accept_ride(self, booking_id):
+        """Driver accepts a ride request"""
+        message = {
+            "Purpose": "DriverAcceptRide",
+            "booking_id": booking_id,
+            "driver_email": self.email
+        }
+        self.client.send(json.dumps(message).encode('utf-8'))
+        print(f"✓ Sent accept for booking {booking_id}")
+
+    def reject_ride(self, booking_id):
+        """Driver rejects a ride request"""
+        message = {
+            "Purpose": "DriverRejectRide",
+            "booking_id": booking_id,
+            "driver_email": self.email
+        }
+        self.client.send(json.dumps(message).encode('utf-8'))
+        print(f"✗ Sent reject for booking {booking_id}")
+            
 
     def onsigninbuttonclick(self,email,password,label,SignInWindow):        
         message={'Purpose':'Client is signing in','Email': f'{email}','Password':f'{password}'}
         print(message)
-        
+    
         message=json.dumps(message)
         self.client.send(message.encode('utf-8'))
         response=self.client.recv(1024)
@@ -31,6 +97,7 @@ class Client():
 
         if response=="Information correct":
             print("yay!")
+            self.email=email
             label.setText("You have signed in successfully!")
             SignInWindow.hide()
             self.account=AccountGeneral.AccountGeneral(self,email)
@@ -63,6 +130,7 @@ class Client():
                 label.setText("You have made an account successfully!")
                 #client.close()
                 print("Account made")
+                self.email=email
                 RegisterWindow.hide()
                 FirstLogInWindow.show()
             else:                
@@ -148,6 +216,7 @@ class Client():
         message=json.dumps(message)
         self.client.send(message.encode('utf-8'))
         schedule=self.client.recv(1024)
+        print(schedule)
         return schedule
 
     def request_rating(self,email):
