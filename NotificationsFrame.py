@@ -6,7 +6,7 @@ from RatingStars import RatingStars
 
 
 class NotificationItem(QFrame):
-    add_notification_signal = pyqtSignal(str, float, str, str)  # name, rating, email, booking_id
+    
     # Signals to emit when buttons are clicked
     accepted = pyqtSignal(str, str)  # Emits (booking_id, sender_email)
     rejected = pyqtSignal(str, str)  # Emits (booking_id, sender_email)
@@ -128,6 +128,7 @@ class NotificationItem(QFrame):
 
 
 class NotificationsWidget(QWidget):
+    add_notification_signal = pyqtSignal(str, float, str, str)  # name, rating, email, booking_id
     
     def __init__(self):
         super().__init__()
