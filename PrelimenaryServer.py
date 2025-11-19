@@ -11,6 +11,8 @@ server.bind((socket.gethostbyname('localhost'), 5008))
 server.listen()
 
 connected={} #will store values of the form email-->socket
+connected_drivers={} #stores online drivers so they can receive and send notifications
+                     #and repond to requests
 
 db=sqlite3.connect('aubus_database', check_same_thread=False)
 cursor=db.cursor()
@@ -88,6 +90,13 @@ def handle_client(conn, addr):
                 conn.send("Information correct".encode('utf-8'))
                 print("correct info detected")
                 connected[f'{a}']=conn
+                # Check if this user is a driver; if yes, add to connected_drivers table
+                cursor.execute(f"""SELECT exists(SELECT 1 FROM drivers WHERE Email = '{a}')""")
+                is_driver = cursor.fetchone()[0]
+                if is_driver == 1:
+                    connected_drivers[f'{a}'] = conn
+
+
             else:
                 conn.send(("Password incorrect!").encode('utf-8'))
 
@@ -164,7 +173,6 @@ def handle_client(conn, addr):
                     print("Sent 'Not a driver'")
 
                     
-
             elif message['Request type']=='Schedule':
                 cursor.execute("""SELECT * FROM driverschedules WHERE Email = :val""", {"val": message['Email']})
                 answer=cursor.fetchone()
@@ -178,7 +186,39 @@ def handle_client(conn, addr):
                 conn.send(str(answer[0]).encode('utf-8'))
 
 
+        elif message["Purpose"] == "DriverAcceptRide":
+            booking_id = message.get("booking_id", "")
+            driver_email = message.get("driver_email", "")
+            
+            print(f"Driver {driver_email} accepted booking {booking_id}")
+            
+            cursor.execute("""
+                UPDATE bookings
+                SET status = 'accepted'
+                WHERE booking_id = :booking_ID AND driver_email = :email
+            """, {"booking_ID": booking_id, "email": driver_email})
+            
+            db.commit()
+            
+            reply = {"ok": True, "message": "Ride accepted"}
+            conn.send(json.dumps(reply).encode("utf-8"))
 
+        elif message["Purpose"] == "DriverRejectRide":
+            booking_id = message.get("booking_id", "")
+            driver_email = message.get("driver_email", "")
+            
+            print(f"Driver {driver_email} rejected booking {booking_id}")
+            
+            cursor.execute("""
+                UPDATE bookings
+                SET status = 'rejected'
+                WHERE booking_id = :booking_ID AND driver_email = :email
+            """, {"booking_ID": booking_id, "email": driver_email})
+            
+            db.commit()
+            
+            reply = {"ok": True, "message": "Ride rejected"}
+            conn.send(json.dumps(reply).encode("utf-8"))
 
         elif message['Purpose']=='Edit schedule':
 
@@ -261,6 +301,7 @@ def handle_client(conn, addr):
             import uuid
 
             matches = []
+            notified_drivers=[]
 
             for driver_email, first_name, rating, area in rows:
                 # --- filter by min rating ---
@@ -308,8 +349,42 @@ def handle_client(conn, addr):
                     destination,
                     date,
                     ride_time,
-                    "accepted"       # 🔴 we treat them as already accepted for now
+                    "pending"
                 ))
+
+                # Send notification to driver if they're online
+                cursor.execute("""SELECT FirstName FROM usersbyname WHERE Email = :val""", {"val": passenger_email})
+                passenger_firstName = cursor.fetchone()
+                passenger_firstName = passenger_firstName[0] if passenger_firstName else "Unknown"
+
+                cursor.execute("""SELECT LastName FROM usersbyname WHERE Email = :val""", {"val": passenger_email})
+                passenger_lastName = cursor.fetchone()
+                passenger_lastName = passenger_lastName[0] if passenger_lastName else ""
+
+                cursor.execute("""SELECT rating FROM ratings WHERE Email = :val""", {"val": passenger_email})
+                passenger_rating = cursor.fetchone()
+                passenger_rating = passenger_rating[0] if passenger_rating else 0
+
+                # Combine names
+                passenger_name = f"{passenger_firstName} {passenger_lastName}"
+
+                if driver_email in connected_drivers:
+                    try:
+                        notification = {
+                            "Purpose": "RideRequestNotification",
+                            "booking_id": booking_id,
+                            "passenger_name": passenger_name,
+                            "passenger_rating": passenger_rating,
+                            "passenger_email": passenger_email,
+                            "origin": origin,
+                            "destination": destination,
+                            "date": date,
+                            "time": ride_time
+                        }
+                        connected_drivers[driver_email].send(json.dumps(notification).encode('utf-8'))
+                        notified_drivers.append(driver_email)
+                    except Exception as e:
+                        print(f"Failed to notify driver {driver_email}: {e}")
 
             db.commit()
 
@@ -371,15 +446,15 @@ def handle_client(conn, addr):
             cursor.execute("""
                 UPDATE bookings
                 SET status = 'confirmed'
-                WHERE booking_id = :bid AND passenger_email = :email
-            """, {"bid": booking_id, "email": passenger_email})
+                WHERE booking_id = :booking_ID AND passenger_email = :email
+            """, {"booking_ID": booking_id, "email": passenger_email})
 
             # Optionally cancel all other bookings for this passenger
             cursor.execute("""
                 UPDATE bookings
                 SET status = 'cancelled'
-                WHERE passenger_email = :email AND booking_id != :bid
-            """, {"email": passenger_email, "bid": booking_id})
+                WHERE passenger_email = :email AND booking_id != :booking_ID
+            """, {"email": passenger_email, "booking_ID": booking_id})
 
             db.commit()
 
