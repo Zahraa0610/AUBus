@@ -146,7 +146,12 @@ class AccountSetUpPage(QWidget):
         self.label_area_2=QLabel("In which area do you live?")
         self.label_area_2.setFont(QFont('Courier',10))
         self.area_drop_down_2=QComboBox()
-        self.area_drop_down_2.addItems(["Beirut", "Tropoli", "Mount Lebanon", "Saida", "Sour", "Zahle", "Jounieh", "Nabatieh", "Batroun"])
+        self.area_drop_down_2.addItems([
+    "Achrafye", "Aley", "Baabda", "Batroun", "Beqaa", "Choueifat", "Cola",
+    "Dbayeh", "Doha", "Dora", "Haret Hreik", "Hazmieh", "Jal El Dib",
+    "Jbeil", "Jnah", "Jounieh", "Kaslik", "Mazraa", "Nabatieh",
+    "Saida", "Saifi", "Salim Salam", "Sanayeh", "Verdun", "Zouk Mikael"
+])
 
         self.label_am=QLabel("Write something about yourself!")
         

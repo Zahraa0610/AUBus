@@ -1,3 +1,4 @@
+# p2p_chat.py
 import socket
 import threading
 
@@ -7,6 +8,9 @@ class P2PChatNode:
         self.listener_sock = None
         self.conn = None  # socket connected to peer
         self._alive = False
+
+        # 🔹 this will be set by the chatWindow
+        self.chat_window = None
 
     def start_listener(self):
         self.listener_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -27,7 +31,12 @@ class P2PChatNode:
             if not data:
                 break
             text = data.decode("utf-8")
-            print("P2P chat received:", text)  # later -> update UI
+            print("P2P chat received:", text)
+
+            # 🔹 deliver to GUI
+            if self.chat_window is not None:
+                # ideally via Qt signals, but direct call is fine for now
+                self.chat_window.on_message_receive(text)
 
     def connect_to_peer(self, ip, port):
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

@@ -149,15 +149,46 @@ class AccountGeneral(QWidget):
             DriverCreateWindow=CreateDriverAccount.CreateDriverAccount(client, email)
             DriverCreateWindow.show()
 
+"""
+    def chatbuttonclicked(self):
+        if not self._last_confirmed_booking_id:
+            print("No confirmed booking to chat about.")
+            return
 
-    def chatbuttonclicked(self, client, IPR):
-        import chatWindow
-        self.chatWindow=chatWindow.chatWindow(client, IPR)
-        self.chatWindow.show()
+        booking = self._current_bookings.get(self._last_confirmed_booking_id)
+        if not booking:
+            print("Booking not found for chat.")
+            return
+
+        # adjust key name if needed based on your server response
+        driver_email = booking.get("driver_email")
+        if not driver_email:
+            print("No driver_email in booking; cannot open chat.")
+            return
+
+        if self.client is None or self.passenger_email is None:
+            print("Missing client or passenger email for chat.")
+            return
+
+        # ---- P2P node for this chat ----
+        # You should already have some P2P node in your architecture.
+        # Example: if you store it on the client as self.client.p2p_node:
+        p2p_node = getattr(self.client, "p2p_node", None)
+        if p2p_node is None:
+            print("No p2p_node found on client; cannot start chat.")
+            return
+
+        # keep reference so it doesn't get garbage-collected
+        self.chat_window = ChatWindow(
+            p2p_node=p2p_node,
+            my_email=self.passenger_email,
+            peer_email=driver_email,
+            ride_id=self._last_confirmed_booking_id,
+            parent=self
+        )
+        self.chat_window.show()
 
         
-
-
-
+"""
 
 

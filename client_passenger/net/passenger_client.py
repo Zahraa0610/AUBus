@@ -41,8 +41,12 @@ class PassengerClient:
         text = json.dumps(payload)
         # newline-terminated JSON so the server can read line-by-line
         self.sock.sendall((text + "\n").encode("utf-8"))
+        
+        try:
+            raw = self.sock.recv(max_len)
+        except Exception as e:
+            print(e)
 
-        raw = self.sock.recv(max_len)
         if not raw:
             return {}
 
@@ -88,8 +92,10 @@ class PassengerClient:
 
         # Extend with passenger email so the server knows who requested
         payload["passenger_email"] = passenger_email
-
-        reply = self._send_recv(payload)
+        try:
+            reply = self._send_recv(payload)
+        except Exception as e:
+            print("Something's happening...", e)
         # Expect something like: {"ok": true}
         return bool(reply.get("ok", False)) if reply else False
 
@@ -99,6 +105,7 @@ class PassengerClient:
         PassengerPage will filter to status == 'accepted'.
         """
         payload = P.make_my_bookings(email)
+        print("The payload is: ", payload)
         reply = self._send_recv(payload)
         # Expect: {"ok": bool, "bookings": [Booking, ...]}
         if not reply or not reply.get("ok", False):
