@@ -61,9 +61,9 @@ class DisplayDriverProfile(QWidget):
 
         self.create_go_back_button()
         self.create_header_frame()
-        self.create_edit_buttons()
+        #self.create_edit_buttons()
         self.create_schedule_frame()
-        self.create_notifications_frame()
+        #self.create_notifications_frame()
 
         #add schedule and notifications widget at the end
         self.background_frame_layout.addWidget(self.schedule_and_notifications_frame)
