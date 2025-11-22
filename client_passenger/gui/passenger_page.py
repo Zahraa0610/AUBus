@@ -11,8 +11,9 @@ import UI_buttons
 from RatingStars import RatingStars
 from PyQt5.QtGui import QDesktopServices
 from PyQt5.QtCore import QUrl
+from chatWindow import chatWindow
 from client_passenger.gui.map_window import MapWindow
-
+from p2p_chat import P2PChatNode
 
 
 
@@ -35,7 +36,6 @@ class PassengerPage(QWidget):
         self.display_name= display_name or "loading"
         self.xp_balance=xp_balance
         self.passenger_rating = passenger_rating
-        self._current_bookings = {}
         self._current_bookings = {}
         self._last_confirmed_booking_id = None
 
@@ -330,6 +330,8 @@ class PassengerPage(QWidget):
         self.chat_button = QPushButton("Open chat")
         self.chat_button.setEnabled(False)
         self.chat_button.setObjectName("secondaryButton")
+        self.chatWindow=None
+        self.chat_button.clicked.connect(lambda: self.open_chat())
         layout.addWidget(self.chat_button)
 
         layout.addSpacing(8)
@@ -429,7 +431,10 @@ class PassengerPage(QWidget):
             return
 
         try:
+            print("trying to refresh offers")
             bookings = self.client.my_bookings(self.passenger_email)
+            print("successfully refreshed offers")
+
         except AttributeError:
             print("my_bookings() not implemented on PassengerClient")
             bookings = []
@@ -658,3 +663,17 @@ class PassengerPage(QWidget):
 
         self.map_window = MapWindow(origin, destination, parent=self)
         self.map_window.show()
+
+    def open_chat(self):
+        booking=self._current_bookings.get(self._last_confirmed_booking_id)
+        driver_email=booking.get("driver_email")
+        self.p2p_node = P2PChatNode(listen_port=6001)
+        self.p2p_node.start_listener()   # for the “driver” side
+        self.chat = chatWindow(
+            p2p_node=self.p2p_node,
+            my_email=self.passenger_email,        
+            peer_email="other@aub.edu",   # for title only
+            ride_id="DEBUG"
+        )
+        self.chat.show()   
+

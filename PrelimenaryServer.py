@@ -38,7 +38,7 @@ db.commit()
 #cursor.execute("""CREATE TABLE accountinfo(Email TEXT NOT NULL, Area TEXT NOT NULL, AboutMe TEXT NOT NULL)""")
 #cursor.execute("""CREATE TABLE rides(rideID TEXT NOT NULL, Driver TEXT NOT NULL, Passenger TEXT NOT NULL)""")
 #cursor.execute("""CREATE TABLE ratings(email TEXT NOT NULL, rating integer)""")
-cursor.execute("""CREATE TABLE XP(email TEXT NOT NULL, XP integer)""")
+#cursor.execute("""CREATE TABLE XP(email TEXT NOT NULL, XP integer)""")
 
 
 #db.commit()
@@ -409,7 +409,8 @@ def handle_client(conn, addr):
                        b.time,
                        b.status,
                        u.FirstName,
-                       COALESCE(r.rating, 0) AS rating
+                       COALESCE(r.rating, 0) AS rating,
+                       b.driver_email
                 FROM bookings b
                 JOIN drivers    d ON d.Email = b.driver_email
                 JOIN usersbyname u ON u.Email = d.Email
@@ -421,7 +422,7 @@ def handle_client(conn, addr):
             bookings = []
             for row in rows:
                 (booking_id, ride_id, origin, destination,
-                 date, time_str, status, driver_first_name, driver_rating) = row
+                 date, time_str, status, driver_first_name, driver_rating, driver_email) = row
 
                 bookings.append({
                     "booking_id": booking_id,
@@ -433,6 +434,7 @@ def handle_client(conn, addr):
                     "time": time_str,
                     "driver_first_name": driver_first_name,
                     "driver_rating": float(driver_rating),
+                    "driver_email": driver_email
                 })
 
             reply = {
