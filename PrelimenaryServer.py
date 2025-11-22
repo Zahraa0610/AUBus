@@ -180,7 +180,10 @@ def handle_client(conn, addr):
                 cursor.execute("""SELECT * FROM driverschedules WHERE Email = :val""", {"val": message['Email']})
                 answer=cursor.fetchall()
                 print(answer)
-                conn.send(str(answer).encode('utf-8'))
+                response={'Monday Arrival':answer[0][1],'Monday Departure':answer[0][2],'Tuesday Arrival':answer[0][3],'Tuesday Departure':answer[0][4],'Wednesday Arrival':answer[0][5],'Wednesday Departure':answer[0][6],'Thrusday Arrival':answer[0][7],'Thursday Departure':answer[0][8],'Friday Arrival':answer[0][9],'Friday Departure':answer[0][10]}
+                print(response)
+                response=json.dumps(response)
+                conn.send(response.encode('utf-8'))
 
 
             elif message['Request type']=='Rating':
@@ -397,51 +400,102 @@ def handle_client(conn, addr):
 
 
         elif message["Purpose"] == "MyBookings":
-            email = message.get("email", "")
-            print("MyBookings requested for", email)
 
-            cursor.execute("""
-                SELECT b.booking_id,
-                       b.ride_id,
-                       b.origin,
-                       b.destination,
-                       b.date,
-                       b.time,
-                       b.status,
-                       u.FirstName,
-                       COALESCE(r.rating, 0) AS rating,
-                       b.driver_email
-                FROM bookings b
-                JOIN drivers    d ON d.Email = b.driver_email
-                JOIN usersbyname u ON u.Email = d.Email
-                LEFT JOIN ratings r ON r.Email = d.Email
-                WHERE b.passenger_email = :email
-            """, {"email": email})
-            rows = cursor.fetchall()
+            if message["Sender"]=="Passenger":
+                email = message.get("email", "")
+                print("MyBookings requested for", email)
 
-            bookings = []
-            for row in rows:
-                (booking_id, ride_id, origin, destination,
-                 date, time_str, status, driver_first_name, driver_rating, driver_email) = row
+                cursor.execute("""
+                    SELECT b.booking_id,
+                        b.ride_id,
+                        b.origin,
+                        b.destination,
+                        b.date,
+                        b.time,
+                        b.status,
+                        u.FirstName,
+                        COALESCE(r.rating, 0) AS rating,
+                        b.driver_email
+                    FROM bookings b
+                    JOIN drivers    d ON d.Email = b.driver_email
+                    JOIN usersbyname u ON u.Email = d.Email
+                    LEFT JOIN ratings r ON r.Email = d.Email
+                    WHERE b.passenger_email = :email
+                """, {"email": email})
+                rows = cursor.fetchall()
 
-                bookings.append({
-                    "booking_id": booking_id,
-                    "ride_id": ride_id,
-                    "status": status,
-                    "origin": origin,
-                    "destination": destination,
-                    "date": date,
-                    "time": time_str,
-                    "driver_first_name": driver_first_name,
-                    "driver_rating": float(driver_rating),
-                    "driver_email": driver_email
-                })
+                bookings = []
+                for row in rows:
+                    (booking_id, ride_id, origin, destination,
+                    date, time_str, status, driver_first_name, driver_rating, driver_email) = row
 
-            reply = {
-                "ok": True,
-                "bookings": bookings
-            }
-            conn.send(json.dumps(reply).encode("utf-8"))
+                    bookings.append({
+                        "booking_id": booking_id,
+                        "ride_id": ride_id,
+                        "status": status,
+                        "origin": origin,
+                        "destination": destination,
+                        "date": date,
+                        "time": time_str,
+                        "driver_first_name": driver_first_name,
+                        "driver_rating": float(driver_rating),
+                        "driver_email": driver_email
+                        
+                    })
+
+                reply = {
+                    "ok": True,
+                    "bookings": bookings
+                }
+                conn.send(json.dumps(reply).encode("utf-8"))
+
+            else:
+                email = message.get("email", "")
+                print("MyBookings requested for", email)
+
+                cursor.execute("""
+                    SELECT b.booking_id,
+                        b.ride_id,
+                        b.origin,
+                        b.destination,
+                        b.date,
+                        b.time,
+                        b.status,
+                        u.FirstName,
+                        COALESCE(r.rating, 0) AS rating,
+                        b.passenger_email
+                    FROM bookings b
+                    JOIN drivers    d ON d.Email = b.driver_email
+                    JOIN usersbyname u ON u.Email = d.Email
+                    LEFT JOIN ratings r ON r.Email = d.Email
+                    WHERE b.driver_email = :email
+                """, {"email": email})
+                rows = cursor.fetchall()
+
+                bookings = []
+                for row in rows:
+                    (booking_id, ride_id, origin, destination,
+                    date, time_str, status, driver_first_name, driver_rating, passenger_email) = row
+
+                    bookings.append({
+                        "booking_id": booking_id,
+                        "ride_id": ride_id,
+                        "status": status,
+                        "origin": origin,
+                        "destination": destination,
+                        "date": date,
+                        "time": time_str,
+                        "driver_first_name": driver_first_name,
+                        "driver_rating": float(driver_rating),
+                        "passenger_email": passenger_email
+                        
+                    })
+
+                reply = {
+                    "ok": True,
+                    "bookings": bookings
+                }
+                conn.send(json.dumps(reply).encode("utf-8"))
 
         elif message["Purpose"] == "RequestBooking":
             booking_id = message.get("ride_id", "")
@@ -471,15 +525,32 @@ def handle_client(conn, addr):
             conn.send(json.dumps(reply).encode("utf-8"))
 
         
+        elif message["Purpose"] == "ChatPeerInfo":
+            # Passenger sends the driver's email in "Email"
+            driver_email = message.get("Email", "")
+            print("ChatPeerInfo requested for driver:", driver_email)
 
-        #elif ['Purpose']=='Requesting ride':
-            #send to all drivers the request, passenger info and passenger IP for peer to peer
-            #sends to driver {Purpose: ride request, Passenger info: ........, Time: .........}
-            #store passenger's port number/IP
+            if not driver_email:
+                conn.send(json.dumps({"ok": False, "error": "No driver email"}).encode("utf-8"))
+                continue
 
-        #elif [purpose]=='accept ride'
-            #conn.send cursor.execute(accountinfo), cursor.execute(drivers)
-            #store driver's port number/IP
+            driver_sock = connected.get(driver_email)
+            if not driver_sock:
+                conn.send(json.dumps({"ok": False, "error": "Driver not online"}).encode("utf-8"))
+                continue
+
+            driver_ip, _ = driver_sock.getpeername()
+            print("Driver", driver_email, "has IP", driver_ip)
+
+            reply = {
+                "ok": True,
+                "peer_ip": driver_ip,
+                "driver_email": driver_email,
+            }
+            conn.send(json.dumps(reply).encode("utf-8"))
+
+
+
 
 
 

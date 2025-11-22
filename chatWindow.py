@@ -7,6 +7,7 @@ import socket
 import json
 import UI_buttons
 import p2p_chat
+from PyQt5.QtCore import pyqtSignal
 
 # chat_window.py
 from PyQt5.QtWidgets import (
@@ -17,6 +18,8 @@ from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QFont
 
 class chatWindow(QWidget):
+
+    message_received = pyqtSignal(str)
 
     def __init__(self, p2p_node, my_email, peer_email, ride_id):
         super().__init__()
@@ -101,12 +104,9 @@ class chatWindow(QWidget):
         # clear input
         self.inputmessage.clear()
 
-    # -------------------- RECEIVE --------------------
     def on_message_receive(self, text: str):
-        # called from P2PChatNode._recv_loop
         self.pushUpChatBubble(text, "receive")
 
-    # -------------------- UI BUBBLE --------------------
     def pushUpChatBubble(self, text, type_):
         message_frame = QFrame()
 
@@ -114,8 +114,6 @@ class chatWindow(QWidget):
             message_frame.setStyleSheet("""
                 QFrame {
                     background-color: #fd99b3;
-                    border-radius: 15px;
-                    padding: 8px;
                 }
             """)
             align_right = True
@@ -123,8 +121,6 @@ class chatWindow(QWidget):
             message_frame.setStyleSheet("""
                 QFrame {
                     background-color: #fdaac0;
-                    border-radius: 15px;
-                    padding: 8px;
                 }
             """)
             align_right = False
@@ -135,7 +131,6 @@ class chatWindow(QWidget):
         message_itself.setFont(QFont("Arial", 11))
         message_layout.addWidget(message_itself)
 
-        # wrap in a horizontal layout to align left/right
         line = QHBoxLayout()
         if align_right:
             line.addStretch()
@@ -147,10 +142,8 @@ class chatWindow(QWidget):
         line_widget = QFrame()
         line_widget.setLayout(line)
 
-        # insert above the stretch at the end
         self.layout_1.insertWidget(self.layout_1.count() - 1, line_widget)
 
-        # auto-scroll to bottom
         bar = self.scroll_area.verticalScrollBar()
         bar.setValue(bar.maximum())
 

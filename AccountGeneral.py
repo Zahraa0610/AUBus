@@ -8,7 +8,8 @@ import UI_buttons
 import displayDriverProfile
 from client_passenger.gui.passenger_page import PassengerPage
 from client_passenger.net.passenger_client import PassengerClient
-
+from chatWindow import chatWindow
+from p2p_chat import P2PChatNode
 import MainClient
 import CreateDriverAccount
 
@@ -19,6 +20,8 @@ class AccountGeneral(QWidget):
         super().__init__()
 
         self.client=client
+        self.email=email
+        self.passenger_email=None
 
         self.passenger_page=None
 
@@ -43,7 +46,7 @@ class AccountGeneral(QWidget):
         #THIS PART IS TEMPORARY AND WILL BE MOVED TO THE INDIVIDUAL DRIVER/PASSENGER SIDES!!!!
 
         self.chatbutton=QPushButton("chat")
-        self.chatbutton.clicked.connect(lambda: self.chatbuttonclicked(client, 9000))
+        self.chatbutton.clicked.connect(lambda: self.chatbuttonclicked())
 
         self.frame_layout.addWidget(self.chatbutton)
         self.label=QLabel(f"Welcome back, {self.client.request_first_name(email).decode('utf-8')}!")
@@ -148,6 +151,37 @@ class AccountGeneral(QWidget):
         else:
             DriverCreateWindow=CreateDriverAccount.CreateDriverAccount(client, email)
             DriverCreateWindow.show()
+
+    def chatbuttonclicked(self):
+        """
+        TEMPORARY driver-side chat button.
+
+        Later you can move this logic to your real driver window and
+        replace the dummy passenger_email / ride_id with real booking data.
+        """
+        # 1) Start P2P listener on a fixed port (driver side)
+        if not hasattr(self, "p2p_node") or self.p2p_node is None:
+            self.p2p_node = P2PChatNode(listen_port=6002)
+            self.p2p_node.start_listener()
+            print("Driver P2P listener started on port 6002")
+
+        # 2) TEMP: fake passenger email + ride_id for now
+        #    → later, when this code is in the real driver page,
+        #      you will get these from the chosen booking.
+        booking=self.client.request_current_booking_info(self.email)
+        passenger_email=booking.get("passenger_email")
+        ride_id =  booking.get("ride_id")                
+
+        # 3) Open the chat window bound to this node
+        self.chat_window = chatWindow(
+            p2p_node=self.p2p_node,
+            my_email=self.email,          # driver email (current user)
+            peer_email=passenger_email,   # passenger email (placeholder)
+            ride_id=ride_id,
+        )
+        self.chat_window.show()
+
+
 
 """
     def chatbuttonclicked(self):

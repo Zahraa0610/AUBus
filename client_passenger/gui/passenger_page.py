@@ -665,15 +665,57 @@ class PassengerPage(QWidget):
         self.map_window.show()
 
     def open_chat(self):
-        booking=self._current_bookings.get(self._last_confirmed_booking_id)
-        driver_email=booking.get("driver_email")
-        self.p2p_node = P2PChatNode(listen_port=6001)
-        self.p2p_node.start_listener()   # for the “driver” side
+        if not self._last_confirmed_booking_id:
+            print("No confirmed booking to chat about.")
+            return
+
+        booking = self._current_bookings.get(self._last_confirmed_booking_id)
+        if not booking:
+            print("Booking not found for chat.")
+            return
+
+        driver_email = booking.get("driver_email")
+        ride_id = booking.get("ride_id")
+
+        if not driver_email or not ride_id:
+            print("Missing driver_email or ride_id for chat.")
+            return
+
+        if self.client is None:
+            print("No PassengerClient; cannot request chat info.")
+            return
+
+        # 1) Ask server for driver's IP
+        info = self.client.request_chat_info(driver_email)
+        if not info:
+            print("Could not get chat peer info from server.")
+            return
+
+        driver_ip = info.get("peer_ip")
+        if not driver_ip:
+            print("No peer_ip in chat info:", info)
+            return
+
+        # 2) Create our P2P node (passenger side) and connect to driver
+        if not hasattr(self, "p2p_node"):
+            self.p2p_node = P2PChatNode(listen_port=6001)  # passenger’s listen port (can be anything)
+            self.p2p_node.start_listener()
+
+        # For now we assume driver listens on port 6002
+        driver_port = 6002
+        try:
+            self.p2p_node.connect_to_peer(driver_ip, driver_port)
+        except Exception as e:
+            print("Failed to connect to driver peer:", e)
+            return
+
+        # 3) Open chat window
         self.chat = chatWindow(
             p2p_node=self.p2p_node,
-            my_email=self.passenger_email,        
-            peer_email="other@aub.edu",   # for title only
-            ride_id="DEBUG"
+            my_email=self.passenger_email,
+            peer_email=driver_email,
+            ride_id=ride_id
         )
-        self.chat.show()   
+        self.chat.show()
+
 

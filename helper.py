@@ -53,51 +53,18 @@ print_table(cursor, "driverschedules")
 print_table(cursor, "ratings")
 print_table(cursor, "bookings")
 
-# --- TEMP: insert a test driver if not exists ---
-email = "driver1@mail.aub.edu"
-
-# users
-cursor.execute("""
-    INSERT OR IGNORE INTO users (Email, Password)
-    VALUES (?, ?)
-""", (email, "1111"))
-
-# usersbyname
-cursor.execute("""
-    INSERT OR IGNORE INTO usersbyname (Email, FirstName, LastName)
-    VALUES (?, ?, ?)
-""", (email, "Lina", "Haidar"))
-
-# drivers
-cursor.execute("""
-    INSERT OR IGNORE INTO drivers (Email, FirstName, LastName)
-    VALUES (?, ?, ?)
-""", (email, "Lina", "Haidar"))
-
-# accountinfo (AREA MUST MATCH YOUR REQUEST DESTINATION)
-cursor.execute("""
-    INSERT OR IGNORE INTO accountinfo (Email, Area, AboutMe)
-    VALUES (?, ?, ?)
-""", (email, "Achrafye", "I love driving AUB students")
-)
-
-# ratings
-cursor.execute("""
-    INSERT OR IGNORE INTO ratings (Email, rating)
-    VALUES (?, ?)
-""", (email, 4))
-
-
 
 cursor.execute("DELETE FROM users")
 
 cursor.execute("DELETE FROM usersbyname")
 cursor.execute("DELETE FROM accountinfo")
 cursor.execute("DELETE FROM drivers")
-"""
+cursor.execute("DELETE FROM bookings")
+cursor.execute("DELETE FROM ratings")
+
 cursor.execute("DELETE FROM driverschedules")
 cursor.execute("DELETE FROM ratings")
-"""
+
 
 """L=[]
 for i in range(7,12):
