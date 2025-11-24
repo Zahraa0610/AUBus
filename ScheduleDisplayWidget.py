@@ -103,15 +103,64 @@ class ScheduleDisplayWidget(QWidget):
         """
         
         # Populate schedule
+               # ====== PARSE schedule_data into a nice dict, then populate grid ======
+
+        import ast  # make sure this is also imported at the top of the file
+
+        # self.schedule_data currently comes from the server as something like:
+        # "[('jbs17@mail.aub.edu', '7:00AM --> 8:00AM', '2:00PM --> 3:00PM', ...)]"
+
+        # 1) Decode bytes → str if needed
         if isinstance(self.schedule_data, (bytes, bytearray)):
             decoded = self.schedule_data.decode('utf-8')
         else:
             decoded = self.schedule_data
 
-        if isinstance(decoded, str):
-            # decoded is JSON text like:
-            # {"Monday Arrival": "7:00AM --> 8:00AM", ...}
-            self.schedule_data = json.loads(decoded)
+        print("RAW SCHEDULE FROM SERVER:", repr(decoded))  # debug
+
+        # 2) Turn that string into a Python object and then into a dict
+        try:
+            rows = ast.literal_eval(decoded)  # e.g. [('email', 'MonArr', 'MonDep', ...)]
+
+            # rows might be a list with one tuple
+            if isinstance(rows, (list, tuple)) and len(rows) > 0:
+                row = rows[0]
+
+                # Expecting: (email,
+                #            mon_a, mon_d,
+                #            tue_a, tue_d,
+                #            wed_a, wed_d,
+                #            thu_a, thu_d,
+                #            fri_a, fri_d)
+                (
+                    email,
+                    mon_a, mon_d,
+                    tue_a, tue_d,
+                    wed_a, wed_d,
+                    thu_a, thu_d,
+                    fri_a, fri_d,
+                ) = row
+
+                self.schedule_data = {
+                    "Monday Arrival":      mon_a,
+                    "Monday Departure":    mon_d,
+                    "Tuesday Arrival":     tue_a,
+                    "Tuesday Departure":   tue_d,
+                    "Wednesday Arrival":   wed_a,
+                    "Wednesday Departure": wed_d,
+                    "Thursday Arrival":    thu_a,
+                    "Thursday Departure":  thu_d,
+                    "Friday Arrival":      fri_a,
+                    "Friday Departure":    fri_d,
+                }
+            else:
+                self.schedule_data = {}
+
+        except Exception as e:
+            print("FAILED TO PARSE SCHEDULE:", e)
+            self.schedule_data = {}
+
+        # ====== NOW FILL THE GRID USING self.schedule_data DICT ======
 
         for i, day in enumerate(days, start=1):
 
@@ -128,7 +177,7 @@ class ScheduleDisplayWidget(QWidget):
             arrival_key = f"{day} Arrival"
             departure_key = f"{day} Departure"
 
-            # Handle the typo "Thrusday Arrival" in your data
+            # If your DB still has the typo "Thrusday Arrival", handle it here
             if day == "Thursday" and arrival_key not in self.schedule_data:
                 arrival_key = "Thrusday Arrival"
 
@@ -151,6 +200,7 @@ class ScheduleDisplayWidget(QWidget):
             departure_label.setAlignment(Qt.AlignCenter)
             departure_label.setWordWrap(True)
             schedule_grid.addWidget(departure_label, i, 2)
+
 
         
         # Set column stretch to make columns equal width

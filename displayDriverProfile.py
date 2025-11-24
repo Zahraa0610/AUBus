@@ -284,7 +284,7 @@ class DisplayDriverProfile(QWidget):
         
 
     def create_schedule_frame(self):
-        self.schedule_widget = ScheduleDisplayWidget(self.client.request_schedule(self.email).decode('utf-8'))
+        self.schedule_widget = ScheduleDisplayWidget(self.client.request_schedule(self.email))
         self.schedule_and_notifications_layout.addWidget(self.schedule_widget)
 
     def create_notifications_frame(self):

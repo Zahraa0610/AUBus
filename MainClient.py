@@ -216,6 +216,7 @@ class Client():
         message=json.dumps(message)
         self.client.send(message.encode('utf-8'))
         schedule=self.client.recv(1024)
+        schedule=schedule.decode('utf-8')
         print(schedule)
         return schedule
 
