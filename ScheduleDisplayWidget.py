@@ -1,6 +1,7 @@
 from PyQt5.QtWidgets import QWidget, QLabel, QVBoxLayout, QHBoxLayout, QFrame, QGridLayout, QScrollArea
 from PyQt5.QtGui import QFont
 from PyQt5.QtCore import Qt
+import json
 
 
 class ScheduleDisplayWidget(QWidget):
@@ -102,21 +103,39 @@ class ScheduleDisplayWidget(QWidget):
         """
         
         # Populate schedule
+        if isinstance(self.schedule_data, (bytes, bytearray)):
+            decoded = self.schedule_data.decode('utf-8')
+        else:
+            decoded = self.schedule_data
+
+        if isinstance(decoded, str):
+            # decoded is JSON text like:
+            # {"Monday Arrival": "7:00AM --> 8:00AM", ...}
+            self.schedule_data = json.loads(decoded)
+
         for i, day in enumerate(days, start=1):
+
             # Day label
             day_label = QLabel(day)
             day_label.setFont(QFont("Times New Roman", 13))
             day_label.setStyleSheet(day_cell_style)
             day_label.setAlignment(Qt.AlignCenter)
             schedule_grid.addWidget(day_label, i, 0)
-            
-            # Get times from schedule data
-            if day in self.schedule_data:
-                arrival_time, departure_time = self.schedule_data[day]
-            else:
-                arrival_time = "Not set"
-                departure_time = "Not set"
-            
+
+            print("schedule data is: ", self.schedule_data)
+
+            # Build keys like "Monday Arrival", "Monday Departure"
+            arrival_key = f"{day} Arrival"
+            departure_key = f"{day} Departure"
+
+            # Handle the typo "Thrusday Arrival" in your data
+            if day == "Thursday" and arrival_key not in self.schedule_data:
+                arrival_key = "Thrusday Arrival"
+
+            # Get times from schedule data, or "Not set" if missing
+            arrival_time = self.schedule_data.get(arrival_key, "Not set")
+            departure_time = self.schedule_data.get(departure_key, "Not set")
+
             # Arrival time label
             arrival_label = QLabel(arrival_time)
             arrival_label.setFont(QFont("Times New Roman", 12))
@@ -124,7 +143,7 @@ class ScheduleDisplayWidget(QWidget):
             arrival_label.setAlignment(Qt.AlignCenter)
             arrival_label.setWordWrap(True)
             schedule_grid.addWidget(arrival_label, i, 1)
-            
+
             # Departure time label
             departure_label = QLabel(departure_time)
             departure_label.setFont(QFont("Times New Roman", 12))
@@ -132,6 +151,7 @@ class ScheduleDisplayWidget(QWidget):
             departure_label.setAlignment(Qt.AlignCenter)
             departure_label.setWordWrap(True)
             schedule_grid.addWidget(departure_label, i, 2)
+
         
         # Set column stretch to make columns equal width
         schedule_grid.setColumnStretch(0, 1)

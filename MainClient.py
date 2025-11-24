@@ -225,6 +225,46 @@ class Client():
         self.client.send(message.encode('utf-8'))
         rating=self.client.recv(1024)
         return rating
+
+
+    def request_current_booking_info(self, email):
+        # 1) Build request properly (Driver view)
+        message = {
+            "Purpose": "MyBookings",
+            "Sender": "Driver",
+            "email": email,   # <<< lowercase to match server
+        }
+        text = json.dumps(message)
+        self.client.send(text.encode("utf-8"))
+
+        # 2) Receive reply from server
+        raw = self.client.recv(65536)   # bigger buffer, just in case
+        if not raw:
+            print("request_current_booking_info: empty reply")
+            return None
+
+        try:
+            reply = json.loads(raw.decode("utf-8"))
+        except json.JSONDecodeError as e:
+            print("request_current_booking_info: JSON error:", e)
+            print("Raw:", raw)
+            return None
+
+        # 3) Expect: {"ok": True, "bookings": [ ... ]}
+        if not reply.get("ok", False):
+            print("request_current_booking_info: server said not ok:", reply)
+            return None
+
+        bookings = reply.get("bookings", [])
+        if not bookings:
+            print("request_current_booking_info: no bookings for this driver")
+            return None
+
+        # For now, pick the latest booking (e.g. last in list)
+        current_booking = bookings[-1]
+
+        return current_booking
+
     
     def change_to_driver(self, email):
         message={'Purpose': 'Change to driver', 'Email':f'{email}'}
@@ -232,6 +272,8 @@ class Client():
         self.client.send(message.encode('utf-8'))
         worked=self.client.recv(1024)
         print(worked)
+
+
 
     def onNewDriverDoneButtonClick(setupwindow,self,email,aboutme):
         message={'Purpose':'New driver acc set up', 'Email': f'{email}', 'About me':f'{aboutme}', 'Driver':'Yes'}
