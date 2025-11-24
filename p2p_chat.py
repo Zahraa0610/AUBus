@@ -9,12 +9,12 @@ import threading
 class P2PChatNode:
     def __init__(self, listen_port, role="UNKNOWN"):
         self.listen_port = listen_port
-        self.role = role              # <-- add this
+        self.role = role       
         self.listener_sock = None
         self.conn = None  # socket connected to peer
         self._alive = False
-
         self.chat_window = None
+        
 
     def start_listener(self):
         self.listener_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

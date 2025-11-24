@@ -283,3 +283,10 @@ class Client():
         setupwindow.hide()
         self.account=AccountGeneral.AccountGeneral(self,email)
         self.account.show()
+
+
+    def rating(my_email, peer_email, selected):
+        message={'Purpose':'Rating', 'Email': f'{my_email}', 'Peer email':f'{peer_email}'}
+        message=json.dumps(message)
+        print(message)
+        self.client.send(message.encode('utf-8'))

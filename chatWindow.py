@@ -8,6 +8,7 @@ import json
 import UI_buttons
 import p2p_chat
 from PyQt5.QtCore import pyqtSignal
+from ratingWindow import ratingWindow
 
 # chat_window.py
 from PyQt5.QtWidgets import (
@@ -28,6 +29,7 @@ class chatWindow(QWidget):
         self.my_email = my_email
         self.peer_email = peer_email
         self.ride_id = ride_id
+        self.message_received.connect(self.on_message_receive)
 
         self.p2p.chat_window = self
 
@@ -82,6 +84,25 @@ class chatWindow(QWidget):
             }
         """)
 
+        self.ride_done_button=QPushButton("Ride is done!")
+        self.ride_done_button.setStyleSheet("""
+            QPushButton {
+                background-color: lightpink;
+                color: black;
+            }
+            QPushButton:hover {
+                background-color: pink;
+                color: white;
+            }
+            QPushButton:pressed {
+                background-color: pink;
+            }
+        """)
+        self.ride_done_button.clicked.connect(self.ride_done)
+
+        self.layout_3=QHBoxLayout()
+        self.layout_3.addWidget(self.ride_done_button)
+
         self.layout_2.addWidget(self.inputmessage)
         self.layout_2.addWidget(self.sendbutton)
 
@@ -89,19 +110,14 @@ class chatWindow(QWidget):
 
         self.layout.addWidget(self.scroll_area)
         self.layout.addWidget(self.frame_2)
+        self.layout.addWidget(self.ride_done_button)
 
     def on_send_button_click(self):
-        text = self.inputmessage.text().strip()
+        text=self.inputmessage.text().strip()
         if not text:
             return
-
-        # show outgoing bubble
-        self.pushUpChatBubble(text, "sending")
-
-        # send to peer via P2P
+        self.pushUpChatBubble(text,"sending")
         self.p2p.send_message(text)
-
-        # clear input
         self.inputmessage.clear()
 
     def on_message_receive(self, text: str):
@@ -127,6 +143,10 @@ class chatWindow(QWidget):
 
         message_layout = QVBoxLayout(message_frame)
         message_itself = QLabel(text)
+        message_itself.setStyleSheet("""
+                background: transparent;
+                border: none;
+        """)
         message_itself.setWordWrap(True)
         message_itself.setFont(QFont("Arial", 11))
         message_layout.addWidget(message_itself)
@@ -146,6 +166,10 @@ class chatWindow(QWidget):
 
         bar = self.scroll_area.verticalScrollBar()
         bar.setValue(bar.maximum())
+    
+    def ride_done(self):
+        ratingWindow=ratingWindow(self, self.my_email, self.peer_email)
+        self.hide()
 
 
 

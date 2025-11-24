@@ -685,7 +685,6 @@ class PassengerPage(QWidget):
             print("No PassengerClient; cannot request chat info.")
             return
 
-        # 1) Ask server for driver's IP
         info = self.client.request_chat_info(driver_email)
         if not info:
             print("Could not get chat peer info from server.")
@@ -696,20 +695,17 @@ class PassengerPage(QWidget):
             print("No peer_ip in chat info:", info)
             return
 
-        # 2) Create our P2P node (passenger side) and connect to driver
         if not hasattr(self, "p2p_node"):
-            self.p2p_node = P2PChatNode(listen_port=6001)  # passenger’s listen port (can be anything)
+            self.p2p_node = P2PChatNode(listen_port=6001)
             self.p2p_node.start_listener()
 
-        # For now we assume driver listens on port 6002
-        driver_port = 6002
+        driver_port=6002
         try:
             self.p2p_node.connect_to_peer(driver_ip, driver_port)
         except Exception as e:
             print("Failed to connect to driver peer:", e)
             return
 
-        # 3) Open chat window
         self.chat = chatWindow(
             p2p_node=self.p2p_node,
             my_email=self.passenger_email,

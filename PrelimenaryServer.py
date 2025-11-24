@@ -31,13 +31,15 @@ CREATE TABLE IF NOT EXISTS bookings (
 """)
 db.commit()
 
+#initial creation of tables
 #cursor.execute("""CREATE TABLE users (Email TEXT NOT NULL, Password TEXT NOT NULL)""") #in this table we store emails and passwords
 #cursor.execute("""CREATE TABLE usersbyname(Email TEXT NOT NULL, FirstName TEXT NOT NULL, LastName TEXT NOT NULL)""") #in this table we're mapping emails to real names
 #cursor.execute("""CREATE TABLE drivers(Email TEXT NOT NULL, FirstName TEXT NOT NULL, LastName TEXT NOT NULL)""")
 #cursor.execute("""CREATE TABLE driverschedules(Email TEXT NOT NULL, MondayArrival TEXT NOT NULL, MondayDeparture TEXT NOT NULL, TuesdayArrival TEXT NOT NULL, TuesdayDeparture TEXT NOT NULL, WednesdayArrival TEXT NOT NULL, WednesdayDeparture TEXT NOT NULL, ThursdayArrival TEXT NOT NULL, ThursdayDeparture TEXT NOT NULL, FridayArrival TEXT NOT NULL, FridayDeparture TEXT NOT NULL)""")
 #cursor.execute("""CREATE TABLE accountinfo(Email TEXT NOT NULL, Area TEXT NOT NULL, AboutMe TEXT NOT NULL)""")
 #cursor.execute("""CREATE TABLE rides(rideID TEXT NOT NULL, Driver TEXT NOT NULL, Passenger TEXT NOT NULL)""")
-#cursor.execute("""CREATE TABLE ratings(email TEXT NOT NULL, rating integer)""")
+#cursor.execute("""CREATE TABLE rating(email TEXT NOT NULL, averagerating float)""")
+#cursor.execute("""CREATE TABLE ratingsbypeer(email TEXT NOT NULL, peer_email TEXT NOT NULL ,rating integer)""")
 #cursor.execute("""CREATE TABLE XP(email TEXT NOT NULL, XP integer)""")
 
 
@@ -527,7 +529,7 @@ def handle_client(conn, addr):
         
         elif message["Purpose"] == "ChatPeerInfo":
             # Passenger sends the driver's email in "Email"
-            driver_email = message.get("Email", "")
+            driver_email=message.get("driver_email")
             print("ChatPeerInfo requested for driver:", driver_email)
 
             if not driver_email:
@@ -548,6 +550,16 @@ def handle_client(conn, addr):
                 "driver_email": driver_email,
             }
             conn.send(json.dumps(reply).encode("utf-8"))
+
+        elif message['Purpose']=='Rating':
+
+            a=message['Email']
+            cursor.execute("""SELECT Password FROM rating WHERE Email = :val""", {"val": a})           
+            b=cursor.fetchone()
+            c=(b+int(message['Rating']))/2
+            d=message['Peer email']
+            cursor.execute("INSERT INTO rating values(?,?)",(a,c))
+            cursor.execute("""INSERT INTO ratingsbypeer values(?,?)""",(a,d,b))
 
 
 

@@ -7,6 +7,7 @@ import urllib.parse
 
 # Common Lebanese places -> quick exact-match coords (override for neighborhoods)
 LOCAL_COORDS = {
+    "AUB": (33.9024, 35.4788),
     "Beirut": (33.8938, 35.5018),
     "Achrafye": (33.8869, 35.5179),
     "Saifi": (33.8973, 35.5122),
@@ -43,11 +44,11 @@ def _icon_for_code(code: int) -> str:
     if code == 3:
         return "☁️"      # overcast
     if code in (45, 48):
-        return "🌫️"      # fog
+        return "🌫"      # fog
     if code in (51, 53, 55, 56, 57):
-        return "🌦️"      # drizzle / freezing drizzle
+        return "🌦"      # drizzle / freezing drizzle
     if code in (61, 63, 65, 80, 81, 82):
-        return "🌧️"      # rain / showers
+        return "🌧"      # rain / showers
     if code in (66, 67):
         return "🌧️"      # freezing rain
     if code in (71, 73, 75, 77, 85, 86):

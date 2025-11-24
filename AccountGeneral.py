@@ -153,26 +153,14 @@ class AccountGeneral(QWidget):
             DriverCreateWindow.show()
 
     def chatbuttonclicked(self):
-        """
-        TEMPORARY driver-side chat button.
-
-        Later you can move this logic to your real driver window and
-        replace the dummy passenger_email / ride_id with real booking data.
-        """
-        # 1) Start P2P listener on a fixed port (driver side)
         if not hasattr(self, "p2p_node") or self.p2p_node is None:
             self.p2p_node = P2PChatNode(listen_port=6002)
             self.p2p_node.start_listener()
             print("Driver P2P listener started on port 6002")
-
-        # 2) TEMP: fake passenger email + ride_id for now
-        #    → later, when this code is in the real driver page,
-        #      you will get these from the chosen booking.
         booking=self.client.request_current_booking_info(self.email)
         passenger_email=booking.get("passenger_email")
         ride_id =  booking.get("ride_id")                
 
-        # 3) Open the chat window bound to this node
         self.chat_window = chatWindow(
             p2p_node=self.p2p_node,
             my_email=self.email,          # driver email (current user)
