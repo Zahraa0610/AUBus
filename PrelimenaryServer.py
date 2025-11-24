@@ -449,19 +449,28 @@ def handle_client(conn, addr):
             passenger_email = message.get("passenger_email", "")
             print("Passenger", passenger_email, "confirmed booking", booking_id)
 
-            # Set chosen booking to 'confirmed'
+            # 1) Mark the chosen booking as confirmed
             cursor.execute("""
                 UPDATE bookings
                 SET status = 'confirmed'
-                WHERE booking_id = :booking_ID AND passenger_email = :email
-            """, {"booking_ID": booking_id, "email": passenger_email})
+                WHERE booking_id = :bid
+                  AND passenger_email = :email
+            """, {
+                "bid": booking_id,
+                "email": passenger_email
+            })
 
-            # Optionally cancel all other bookings for this passenger
+            # 2) Cancel all other accepted offers for this passenger
             cursor.execute("""
                 UPDATE bookings
                 SET status = 'cancelled'
-                WHERE passenger_email = :email AND booking_id != :booking_ID
-            """, {"email": passenger_email, "booking_ID": booking_id})
+                WHERE passenger_email = :email
+                  AND booking_id != :bid
+                  AND status = 'accepted'
+            """, {
+                "email": passenger_email,
+                "bid": booking_id
+            })
 
             db.commit()
 
