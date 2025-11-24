@@ -15,11 +15,11 @@ class Client():
         self.client.connect(server_address)
         self.email=None
 
-        self._alive = True
+        self._alive = False
         self._last_reply = None 
         self.textwidget=None
-        self._listener = threading.Thread(target=self._listen_loop, daemon=True)
-        self._listener.start()
+        #self._listener = threading.Thread(target=self._listen_loop, daemon=True)
+        #self._listener.start()
 
     def _listen_loop(self):
         while self._alive:

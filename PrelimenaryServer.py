@@ -182,10 +182,7 @@ def handle_client(conn, addr):
                 cursor.execute("""SELECT * FROM driverschedules WHERE Email = :val""", {"val": message['Email']})
                 answer=cursor.fetchall()
                 print(answer)
-                response={'Monday Arrival':answer[0][1],'Monday Departure':answer[0][2],'Tuesday Arrival':answer[0][3],'Tuesday Departure':answer[0][4],'Wednesday Arrival':answer[0][5],'Wednesday Departure':answer[0][6],'Thrusday Arrival':answer[0][7],'Thursday Departure':answer[0][8],'Friday Arrival':answer[0][9],'Friday Departure':answer[0][10]}
-                print(response)
-                response=json.dumps(response)
-                conn.send(response.encode('utf-8'))
+                conn.send(str(answer).encode('utf-8'))
 
 
             elif message['Request type']=='Rating':
@@ -401,122 +398,81 @@ def handle_client(conn, addr):
             conn.send(json.dumps(reply).encode("utf-8"))
 
 
-        elif message["Purpose"] == "MyBookings":
+        elif message['Purpose'] == 'MyBookings':
+            email = message.get('email', '')
+            print("MyBookings requested for", email)
 
-            if message["Sender"]=="Passenger":
-                email = message.get("email", "")
-                print("MyBookings requested for", email)
+            cursor.execute("""
+                SELECT
+                    b.booking_id,
+                    b.ride_id,
+                    b.origin,
+                    b.destination,
+                    b.date,
+                    b.time,
+                    b.status,
+                    u.FirstName AS driver_first_name,
+                    COALESCE(r.rating, 0) AS driver_rating,
+                    b.driver_email
+                FROM bookings b
+                JOIN drivers      d ON d.Email = b.driver_email
+                JOIN usersbyname  u ON u.Email = d.Email
+                LEFT JOIN ratings r ON r.Email = d.Email
+                WHERE b.passenger_email = :email
+            """, {"email": email})
 
-                cursor.execute("""
-                    SELECT b.booking_id,
-                        b.ride_id,
-                        b.origin,
-                        b.destination,
-                        b.date,
-                        b.time,
-                        b.status,
-                        u.FirstName,
-                        COALESCE(r.rating, 0) AS rating,
-                        b.driver_email
-                    FROM bookings b
-                    JOIN drivers    d ON d.Email = b.driver_email
-                    JOIN usersbyname u ON u.Email = d.Email
-                    LEFT JOIN ratings r ON r.Email = d.Email
-                    WHERE b.passenger_email = :email
-                """, {"email": email})
-                rows = cursor.fetchall()
+            rows = cursor.fetchall()
 
-                bookings = []
-                for row in rows:
-                    (booking_id, ride_id, origin, destination,
-                    date, time_str, status, driver_first_name, driver_rating, driver_email) = row
+            bookings = []
+            for row in rows:
+                (booking_id, ride_id, origin, destination,
+                 date, time, status,
+                 driver_first_name, driver_rating, driver_email) = row
 
-                    bookings.append({
-                        "booking_id": booking_id,
-                        "ride_id": ride_id,
-                        "status": status,
-                        "origin": origin,
-                        "destination": destination,
-                        "date": date,
-                        "time": time_str,
-                        "driver_first_name": driver_first_name,
-                        "driver_rating": float(driver_rating),
-                        "driver_email": driver_email
-                        
-                    })
+                bookings.append({
+                    "booking_id": booking_id,
+                    "ride_id": ride_id,
+                    "origin": origin,
+                    "destination": destination,
+                    "date": date,
+                    "time": time,
+                    "status": status,
+                    "driver_first_name": driver_first_name,
+                    "driver_rating": float(driver_rating or 0),
+                    "driver_email": driver_email,
+                })
 
-                reply = {
-                    "ok": True,
-                    "bookings": bookings
-                }
-                conn.send(json.dumps(reply).encode("utf-8"))
+            reply = {"ok": True, "bookings": bookings}
+            conn.send(json.dumps(reply).encode("utf-8"))
 
-            else:
-                email = message.get("email", "")
-                print("MyBookings requested for", email)
-
-                cursor.execute("""
-                    SELECT b.booking_id,
-                        b.ride_id,
-                        b.origin,
-                        b.destination,
-                        b.date,
-                        b.time,
-                        b.status,
-                        u.FirstName,
-                        COALESCE(r.rating, 0) AS rating,
-                        b.passenger_email
-                    FROM bookings b
-                    JOIN drivers    d ON d.Email = b.driver_email
-                    JOIN usersbyname u ON u.Email = d.Email
-                    LEFT JOIN ratings r ON r.Email = d.Email
-                    WHERE b.driver_email = :email
-                """, {"email": email})
-                rows = cursor.fetchall()
-
-                bookings = []
-                for row in rows:
-                    (booking_id, ride_id, origin, destination,
-                    date, time_str, status, driver_first_name, driver_rating, passenger_email) = row
-
-                    bookings.append({
-                        "booking_id": booking_id,
-                        "ride_id": ride_id,
-                        "status": status,
-                        "origin": origin,
-                        "destination": destination,
-                        "date": date,
-                        "time": time_str,
-                        "driver_first_name": driver_first_name,
-                        "driver_rating": float(driver_rating),
-                        "passenger_email": passenger_email
-                        
-                    })
-
-                reply = {
-                    "ok": True,
-                    "bookings": bookings
-                }
-                conn.send(json.dumps(reply).encode("utf-8"))
 
         elif message["Purpose"] == "RequestBooking":
             booking_id = message.get("ride_id", "")
             passenger_email = message.get("passenger_email", "")
             print("Passenger", passenger_email, "confirmed booking", booking_id)
 
-            # Set chosen booking to 'confirmed'
+            # 1) Mark the chosen booking as confirmed
             cursor.execute("""
                 UPDATE bookings
                 SET status = 'confirmed'
-                WHERE booking_id = :booking_ID AND passenger_email = :email
-            """, {"booking_ID": booking_id, "email": passenger_email})
+                WHERE booking_id = :bid
+                  AND passenger_email = :email
+            """, {
+                "bid": booking_id,
+                "email": passenger_email
+            })
 
-            # Optionally cancel all other bookings for this passenger
+            # 2) Cancel all other accepted offers for this passenger
             cursor.execute("""
                 UPDATE bookings
                 SET status = 'cancelled'
-                WHERE passenger_email = :email AND booking_id != :booking_ID
-            """, {"email": passenger_email, "booking_ID": booking_id})
+                WHERE passenger_email = :email
+                  AND booking_id != :bid
+                  AND status = 'accepted'
+            """, {
+                "email": passenger_email,
+                "bid": booking_id
+            })
 
             db.commit()
 
