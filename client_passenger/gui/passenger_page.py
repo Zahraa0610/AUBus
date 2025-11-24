@@ -49,7 +49,7 @@ class PassengerPage(QWidget):
         # make whole window soft pink
         self.setStyleSheet("""
             QWidget {
-                background-color: #fde9df;
+                background-color: #fadad9;
             }
         """)
 
@@ -95,7 +95,7 @@ class PassengerPage(QWidget):
 
         frame.setStyleSheet("""
             QFrame {
-                background-color: #fde0d9;
+                background-color: #f3c3c5;    /* same family as driver info box */
                 padding: 18px;
                 border-radius: 16px;
             }
@@ -123,6 +123,7 @@ class PassengerPage(QWidget):
                 background-color: #e87898;
             }
         """)
+
 
         title = QLabel("Request a ride")
         title.setFont(QFont("Courier", 14, QFont.Bold))
@@ -206,7 +207,7 @@ class PassengerPage(QWidget):
 
         frame.setStyleSheet("""
             QFrame {
-                background-color: #fadad9;
+                background-color: #e0959c;    /* similar to AboutMe_frame on driver page */
                 padding: 10px;
                 border-radius: 16px;
             }
@@ -229,7 +230,7 @@ class PassengerPage(QWidget):
                 padding: 2px 8px;
             }
             QTableWidget {
-                background-color: #fadad9;
+                background-color: transparent;
                 border: none;
                 gridline-color: #f2b9c4;
             }
@@ -277,7 +278,7 @@ class PassengerPage(QWidget):
 
         frame.setStyleSheet("""
             QFrame {
-                background-color: #fde0d9;
+                background-color: #f3c3c5;    /* same as left panel */
                 padding: 10px;
                 border-radius: 10px;
             }
@@ -299,6 +300,7 @@ class PassengerPage(QWidget):
                 border: 1px solid #e7e2e2;
             }
         """)
+
 
         info_title = QLabel("Passenger")
         info_title.setFont(QFont("Courier", 12, QFont.Bold))
