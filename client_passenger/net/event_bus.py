@@ -18,3 +18,4 @@ class EventBus(QObject):
     notify= pyqtSignal(str)   # simple toast/info to UI
 
 event_bus = EventBus()
+    

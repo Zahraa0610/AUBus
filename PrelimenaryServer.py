@@ -38,7 +38,7 @@ db.commit()
 #cursor.execute("""CREATE TABLE accountinfo(Email TEXT NOT NULL, Area TEXT NOT NULL, AboutMe TEXT NOT NULL)""")
 #cursor.execute("""CREATE TABLE rides(rideID TEXT NOT NULL, Driver TEXT NOT NULL, Passenger TEXT NOT NULL)""")
 #cursor.execute("""CREATE TABLE ratings(email TEXT NOT NULL, rating integer)""")
-cursor.execute("""CREATE TABLE XP(email TEXT NOT NULL, XP integer)""")
+#cursor.execute("""CREATE TABLE XP(email TEXT NOT NULL, XP integer)""")
 
 
 #db.commit()
@@ -396,50 +396,53 @@ def handle_client(conn, addr):
             conn.send(json.dumps(reply).encode("utf-8"))
 
 
-        elif message["Purpose"] == "MyBookings":
-            email = message.get("email", "")
+        elif message['Purpose'] == 'MyBookings':
+            email = message.get('email', '')
             print("MyBookings requested for", email)
 
             cursor.execute("""
-                SELECT b.booking_id,
-                       b.ride_id,
-                       b.origin,
-                       b.destination,
-                       b.date,
-                       b.time,
-                       b.status,
-                       u.FirstName,
-                       COALESCE(r.rating, 0) AS rating
+                SELECT
+                    b.booking_id,
+                    b.ride_id,
+                    b.origin,
+                    b.destination,
+                    b.date,
+                    b.time,
+                    b.status,
+                    u.FirstName AS driver_first_name,
+                    COALESCE(r.rating, 0) AS driver_rating,
+                    b.driver_email
                 FROM bookings b
-                JOIN drivers    d ON d.Email = b.driver_email
-                JOIN usersbyname u ON u.Email = d.Email
+                JOIN drivers      d ON d.Email = b.driver_email
+                JOIN usersbyname  u ON u.Email = d.Email
                 LEFT JOIN ratings r ON r.Email = d.Email
                 WHERE b.passenger_email = :email
             """, {"email": email})
+
             rows = cursor.fetchall()
 
             bookings = []
             for row in rows:
                 (booking_id, ride_id, origin, destination,
-                 date, time_str, status, driver_first_name, driver_rating) = row
+                 date, time, status,
+                 driver_first_name, driver_rating, driver_email) = row
 
                 bookings.append({
                     "booking_id": booking_id,
                     "ride_id": ride_id,
-                    "status": status,
                     "origin": origin,
                     "destination": destination,
                     "date": date,
-                    "time": time_str,
+                    "time": time,
+                    "status": status,
                     "driver_first_name": driver_first_name,
-                    "driver_rating": float(driver_rating),
+                    "driver_rating": float(driver_rating or 0),
+                    "driver_email": driver_email,
                 })
 
-            reply = {
-                "ok": True,
-                "bookings": bookings
-            }
+            reply = {"ok": True, "bookings": bookings}
             conn.send(json.dumps(reply).encode("utf-8"))
+
 
         elif message["Purpose"] == "RequestBooking":
             booking_id = message.get("ride_id", "")
