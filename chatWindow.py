@@ -10,7 +10,6 @@ import p2p_chat
 from PyQt5.QtCore import pyqtSignal
 from ratingWindow import ratingWindow
 
-# chat_window.py
 from PyQt5.QtWidgets import (
     QWidget, QLabel, QVBoxLayout, QHBoxLayout, QLineEdit,
     QPushButton, QFrame, QScrollArea
@@ -22,15 +21,16 @@ class chatWindow(QWidget):
 
     message_received = pyqtSignal(str)
 
-    def __init__(self, p2p_node, my_email, peer_email, ride_id):
+    def __init__(self, client, p2p_node, my_email, peer_email, ride_id):
         super().__init__()
 
+        self.client=client
         self.p2p = p2p_node
         self.my_email = my_email
         self.peer_email = peer_email
         self.ride_id = ride_id
         self.message_received.connect(self.on_message_receive)
-
+        self.ratingWindow=None
         self.p2p.chat_window = self
 
         self.setWindowTitle(f"Chat with {self.peer_email}")
@@ -98,7 +98,7 @@ class chatWindow(QWidget):
                 background-color: pink;
             }
         """)
-        self.ride_done_button.clicked.connect(self.ride_done)
+        self.ride_done_button.clicked.connect(lambda: self.ride_done())
 
         self.layout_3=QHBoxLayout()
         self.layout_3.addWidget(self.ride_done_button)
@@ -168,7 +168,8 @@ class chatWindow(QWidget):
         bar.setValue(bar.maximum())
     
     def ride_done(self):
-        ratingWindow=ratingWindow(self, self.my_email, self.peer_email)
+        self.ratingWindow=ratingWindow(self.client, self.my_email, self.peer_email)
+        self.ratingWindow.show()
         self.hide()
 
 

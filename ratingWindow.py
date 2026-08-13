@@ -16,11 +16,23 @@ class ratingWindow(QWidget):
 
     def __init__(self, client, email_client, email_peer):
 
+        super().__init__()
+
+        self.email_client=email_client
+        self.email_peer=email_peer
         self.client=client
-        self.label=QLabel(f"How was your ride with {self.client.request_first_name}?")
+        self.label=QLabel(f"How was your ride?")
         self.layout=QVBoxLayout()
         self.frame=QFrame()
-        self.frame.setStyleSheet()
+        self.frame.setStyleSheet("""QFrame{
+            
+                background-color: #fde9df;
+                border: 2px solid #555;
+                border-radius: 8px;
+                border-color: #fde9df
+            
+            }
+        """)
 
         self.rating_combo=QComboBox()
         self.rating_combo.addItems([
@@ -33,7 +45,7 @@ class ratingWindow(QWidget):
 
         self.rating_combo.setCurrentIndex(-1)  # start empty (no rating selected)
         self.rating_combo.currentIndexChanged.connect(self.on_rating_changed)
-        rating_combo.setStyleSheet("""
+        self.rating_combo.setStyleSheet("""
             QComboBox {
                 background-color: #fde9df;     
                 border: 2px solid #fdaac0;    
@@ -51,25 +63,25 @@ class ratingWindow(QWidget):
                 border: 2px solid #fd99b3;
             }
 
-            /* Drop-down button (right side) */
+
             QComboBox::drop-down {
                 border: none;
                 width: 22px;
                 padding-right: 4px;
             }
 
-            /* Little triangle arrow */
+
             QComboBox::down-arrow {
                 image: none;
                 width: 0;
                 height: 0;
                 border-left: 5px solid transparent;
                 border-right: 5px solid transparent;
-                border-top: 7px solid #3a252b;   /* dark pink-ish */
+                border-top: 7px solid #3a252b;  
                 margin-right: 3px;
             }
 
-            /* Popup list view */
+   
             QComboBox QAbstractItemView {
                 background-color: #fde9df;
                 border: 1px solid #fdaac0;
@@ -83,14 +95,14 @@ class ratingWindow(QWidget):
         self.layout.addWidget(self.label)
         self.layout.addWidget(self.rating_combo)
 
-        self.setLayout(layout)
+        self.setLayout(self.layout)
 
 
     def on_rating_changed(self, index):
 
         selected=self.rating_combo.currentText()
 
-        self.client.rating(my_email, peer_email, selected)
+        self.client.rating(self.email_client, self.email_peer, selected)
 
 
 

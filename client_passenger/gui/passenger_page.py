@@ -12,6 +12,8 @@ from RatingStars import RatingStars
 from map_window import MapWindow
 from displayDriverProfile import DisplayDriverProfile
 
+from p2p_chat import P2PChatNode
+from chatWindow import chatWindow
 
 PLACES = [
     "Achrafye", "Aley", "Baabda", "Batroun", "Beqaa", "Choueifat", "Cola",
@@ -37,6 +39,7 @@ class PassengerPage(QWidget):
         self.passenger_email = passenger_email
         self.main_window = parent  # AccountGeneral window
         self.display_name = display_name or "loading"
+        #self.xp_balance = xp_balance
         self.xp_balance = xp_balance
         self.passenger_rating = passenger_rating
         self._current_bookings = {}
@@ -334,10 +337,11 @@ class PassengerPage(QWidget):
         self.view_map_button.clicked.connect(self.on_view_map_clicked)
         layout.addWidget(self.view_map_button)
 
-        # Chat (still disabled until we wire chat)
+        # Chat 
         self.chat_button = QPushButton("Open chat")
         self.chat_button.setObjectName("secondaryButton")
         self.chat_button.setEnabled(False)
+        self.chat_button.clicked.connect(self.open_chat)
         layout.addWidget(self.chat_button)
 
         # History
@@ -676,6 +680,7 @@ class PassengerPage(QWidget):
 
         self.chat = chatWindow(
             p2p_node=self.p2p_node,
+            client=self.client,
             my_email=self.passenger_email,
             peer_email=driver_email,
             ride_id=ride_id

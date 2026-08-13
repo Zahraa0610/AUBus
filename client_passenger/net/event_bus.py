@@ -14,7 +14,7 @@ class EventBus(QObject):
     # ---- connection & misc helpers ----
     connection_lost= pyqtSignal(str)   # reason text
     connection_restored = pyqtSignal(str)   # info text
-    xp_updated= pyqtSignal(int)   # new XP balance (optional, if you broadcast it)
+    #xp_updated= pyqtSignal(int)   # new XP balance (optional, if you broadcast it)
     notify= pyqtSignal(str)   # simple toast/info to UI
 
 event_bus = EventBus()

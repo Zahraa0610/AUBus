@@ -43,12 +43,7 @@ class AccountGeneral(QWidget):
 
         self.frame_layout=QVBoxLayout()
 
-        #THIS PART IS TEMPORARY AND WILL BE MOVED TO THE INDIVIDUAL DRIVER/PASSENGER SIDES!!!!
-
-        self.chatbutton=QPushButton("chat")
-        self.chatbutton.clicked.connect(lambda: self.chatbuttonclicked())
-
-        self.frame_layout.addWidget(self.chatbutton)
+      
         self.label=QLabel(f"Welcome back, {self.client.request_first_name(email).decode('utf-8')}!")
         self.label.setFont(QFont('Apple Chancery', 50))
 
@@ -151,66 +146,4 @@ class AccountGeneral(QWidget):
         else:
             DriverCreateWindow=CreateDriverAccount.CreateDriverAccount(client, email)
             DriverCreateWindow.show()
-
-    def chatbuttonclicked(self):
-        if not hasattr(self, "p2p_node") or self.p2p_node is None:
-            self.p2p_node = P2PChatNode(listen_port=6002)
-            self.p2p_node.start_listener()
-            print("Driver P2P listener started on port 6002")
-        booking=self.client.request_current_booking_info(self.email)
-        passenger_email=booking.get("passenger_email")
-        ride_id =  booking.get("ride_id")                
-
-        self.chat_window = chatWindow(
-            p2p_node=self.p2p_node,
-            my_email=self.email,          # driver email (current user)
-            peer_email=passenger_email,   # passenger email (placeholder)
-            ride_id=ride_id,
-        )
-        self.chat_window.show()
-
-
-
-"""
-    def chatbuttonclicked(self):
-        if not self._last_confirmed_booking_id:
-            print("No confirmed booking to chat about.")
-            return
-
-        booking = self._current_bookings.get(self._last_confirmed_booking_id)
-        if not booking:
-            print("Booking not found for chat.")
-            return
-
-        # adjust key name if needed based on your server response
-        driver_email = booking.get("driver_email")
-        if not driver_email:
-            print("No driver_email in booking; cannot open chat.")
-            return
-
-        if self.client is None or self.passenger_email is None:
-            print("Missing client or passenger email for chat.")
-            return
-
-        # ---- P2P node for this chat ----
-        # You should already have some P2P node in your architecture.
-        # Example: if you store it on the client as self.client.p2p_node:
-        p2p_node = getattr(self.client, "p2p_node", None)
-        if p2p_node is None:
-            print("No p2p_node found on client; cannot start chat.")
-            return
-
-        # keep reference so it doesn't get garbage-collected
-        self.chat_window = ChatWindow(
-            p2p_node=p2p_node,
-            my_email=self.passenger_email,
-            peer_email=driver_email,
-            ride_id=self._last_confirmed_booking_id,
-            parent=self
-        )
-        self.chat_window.show()
-
-        
-"""
-
 

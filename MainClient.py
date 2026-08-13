@@ -15,11 +15,11 @@ class Client():
         self.client.connect(server_address)
         self.email=None
 
-        self._alive = False
+        self._alive = True
         self._last_reply = None 
         self.textwidget=None
-        #self._listener = threading.Thread(target=self._listen_loop, daemon=True)
-        #self._listener.start()
+        self._listener = threading.Thread(target=self._listen_loop, daemon=True)
+        self._listener.start()
 
     def _listen_loop(self):
         while self._alive:
@@ -52,7 +52,7 @@ class Client():
         purpose = message.get("Purpose", "")
         
         if purpose == "RideRequestNotification":
-            print(f"🔔 Received ride request notification from {message.get('passenger_name')}")
+            print(f"Received ride request notification from {message.get('passenger_name')}")
             
             if self.notifications_widget:
                 self.notifications_widget.add_notification_signal.emit(
@@ -61,8 +61,38 @@ class Client():
                     message["passenger_email"],
                     message["booking_id"]
                 )
+                self.notifications_widget.set_ride_details(
+                    message["booking_id"],
+                    message.get("origin", ""),
+                    message.get("destination", ""),
+                    message.get("date", ""),
+                    message.get("time", ""),
+                    message["passenger_email"])
             else:
-                print("⚠️ No notifications widget set!")
+                print("No notifications widget set!")
+
+####NEW
+        elif purpose == "RideConfirmed":
+            booking_id = message.get("booking_id", "")
+            print(f"Ride confirmed! Booking ID: {booking_id}")
+            
+            if self.notifications_widget:
+                self.notifications_widget.handle_ride_confirmed(booking_id)
+            else:
+                print("No notifications widget set!")
+        
+        # Handle ride cancellation
+        elif purpose == "RideCancelled":
+            booking_id = message.get("booking_id", "")
+            reason = message.get("reason", "Ride cancelled")
+            print(f"Ride cancelled: {reason} (Booking: {booking_id})")
+            
+            if self.notifications_widget:
+                self.notifications_widget.handle_ride_cancelled(booking_id, reason)
+            else:
+                print("No notifications widget set!")
+
+###NEW
 
     def accept_ride(self, booking_id):
         """Driver accepts a ride request"""
@@ -236,6 +266,7 @@ class Client():
             "email": email,   # <<< lowercase to match server
         }
         text = json.dumps(message)
+        print(text)
         self.client.send(text.encode("utf-8"))
 
         # 2) Receive reply from server
@@ -286,8 +317,37 @@ class Client():
         self.account.show()
 
 
-    def rating(my_email, peer_email, selected):
-        message={'Purpose':'Rating', 'Email': f'{my_email}', 'Peer email':f'{peer_email}'}
-        message=json.dumps(message)
-        print(message)
+    def rating(self, my_email, peer_email, selected):
+        parts = selected.split()
+        try:
+            numeric_rating = float(parts[-1])
+        except Exception:
+            numeric_rating = 0.0
+
+        payload = {
+            "Purpose": "Rating",
+            "Email": my_email,
+            "Peer email": peer_email,
+            "Rating": numeric_rating,
+        }
+
+        print("Sending rating payload:", payload)
+
+        json_payload = json.dumps(payload)          # keep dict in `payload`, JSON in `json_payload`
+        self.client.send(json_payload.encode('utf-8'))
+
+    def update_profile(self, email, first_name, last_name, about_me):
+        """Update user profile information"""
+        message = {
+            'Purpose': 'UpdateProfile',
+            'Email': email,
+            'FirstName': first_name,
+            'LastName': last_name,
+            'AboutMe': about_me
+        }
+        message = json.dumps(message)
         self.client.send(message.encode('utf-8'))
+        response = self.client.recv(1024).decode('utf-8')
+        
+        if response != "Profile updated":
+            raise Exception(response)

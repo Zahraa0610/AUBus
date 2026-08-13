@@ -2,7 +2,6 @@ import socket
 import threading
 import sqlite3
 import json
-import peer_to_peer
 
 server=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
@@ -69,6 +68,9 @@ def handle_client(conn, addr):
         except json.JSONDecodeError:
             print("Got invalid JSON from", addr, ":", raw)
             break
+
+        print("TYPE OF message:", type(message))
+        print("RAW TEXT:", repr(raw.decode('utf-8')))
         print(message)
         print(message['Purpose'])
 
@@ -130,7 +132,7 @@ def handle_client(conn, addr):
             cursor.execute("INSERT INTO usersbyname values(?,?,?)",(a,b,c))
             print("inserted names")
             cursor.execute("""INSERT INTO accountinfo (Email, Area, AboutMe) values(?, ?, ?)""", (a, d, e))
-            cursor.execute("""INSERT INTO ratings (Email, rating) values(?, ?)""", (a,0))
+            cursor.execute("""INSERT INTO rating(Email, averagerating) values(?, ?)""", (a,0))
             print("inserted account info")
             if message['Driver']=='Yes':
                 cursor.execute("""INSERT INTO drivers (Email, FirstName, LastName) values(?, ?, ?)""", (a, b, c))
@@ -143,9 +145,9 @@ def handle_client(conn, addr):
 
         elif message['Purpose']=='Request':
             
-            if message['Request type']=='First name':
+            if message["Request type"]=="First name":
                 #db=sqlite3.connect('aubus_database', check_same_thread=False)
-                print(message)
+                print("Message from inside request type", message)
                 cursor.execute("""SELECT FirstName FROM usersbyname WHERE Email = :val""", {"val": message['Email']})
                 answer=cursor.fetchone()
                 conn.send(answer[0].encode('utf-8'))
@@ -186,7 +188,7 @@ def handle_client(conn, addr):
 
 
             elif message['Request type']=='Rating':
-                cursor.execute("""SELECT rating FROM ratings WHERE Email = :val""", {"val": message['Email']})
+                cursor.execute("""SELECT averagerating FROM rating WHERE Email = :val""", {"val": message['Email']})
                 answer=cursor.fetchone()
                 print("Rating fetched from table", answer)
                 conn.send(str(answer[0]).encode('utf-8'))
@@ -389,6 +391,7 @@ def handle_client(conn, addr):
                         }
                         connected_drivers[driver_email].send(json.dumps(notification).encode('utf-8'))
                         notified_drivers.append(driver_email)
+                        print(f"Notification has been sent to {driver_email}")
                     except Exception as e:
                         print(f"Failed to notify driver {driver_email}: {e}")
 
@@ -398,52 +401,104 @@ def handle_client(conn, addr):
             conn.send(json.dumps(reply).encode("utf-8"))
 
 
-        elif message['Purpose'] == 'MyBookings':
-            email = message.get('email', '')
-            print("MyBookings requested for", email)
+        elif message["Purpose"] == "MyBookings":
 
-            cursor.execute("""
-                SELECT
-                    b.booking_id,
-                    b.ride_id,
-                    b.origin,
-                    b.destination,
-                    b.date,
-                    b.time,
-                    b.status,
-                    u.FirstName AS driver_first_name,
-                    COALESCE(r.rating, 0) AS driver_rating,
-                    b.driver_email
-                FROM bookings b
-                JOIN drivers      d ON d.Email = b.driver_email
-                JOIN usersbyname  u ON u.Email = d.Email
-                LEFT JOIN ratings r ON r.Email = d.Email
-                WHERE b.passenger_email = :email
-            """, {"email": email})
+            if message["Sender"]=="Passenger":
+                email = message.get("email", "")
+                print("MyBookings requested for", email)
 
-            rows = cursor.fetchall()
+                cursor.execute("""
+                    SELECT b.booking_id,
+                        b.ride_id,
+                        b.origin,
+                        b.destination,
+                        b.date,
+                        b.time,
+                        b.status,
+                        u.FirstName,
+                        COALESCE(r.rating, 0) AS rating,
+                        b.driver_email
+                    FROM bookings b
+                    JOIN drivers    d ON d.Email = b.driver_email
+                    JOIN usersbyname u ON u.Email = d.Email
+                    LEFT JOIN ratings r ON r.Email = d.Email
+                    WHERE b.passenger_email = :email
+                """, {"email": email})
+                rows = cursor.fetchall()
 
-            bookings = []
-            for row in rows:
-                (booking_id, ride_id, origin, destination,
-                 date, time, status,
-                 driver_first_name, driver_rating, driver_email) = row
+                bookings = []
+                for row in rows:
+                    (booking_id, ride_id, origin, destination,
+                    date, time_str, status, driver_first_name, driver_rating, driver_email) = row
 
-                bookings.append({
-                    "booking_id": booking_id,
-                    "ride_id": ride_id,
-                    "origin": origin,
-                    "destination": destination,
-                    "date": date,
-                    "time": time,
-                    "status": status,
-                    "driver_first_name": driver_first_name,
-                    "driver_rating": float(driver_rating or 0),
-                    "driver_email": driver_email,
-                })
+                    bookings.append({
+                        "booking_id": booking_id,
+                        "ride_id": ride_id,
+                        "status": status,
+                        "origin": origin,
+                        "destination": destination,
+                        "date": date,
+                        "time": time_str,
+                        "driver_first_name": driver_first_name,
+                        "driver_rating": float(driver_rating),
+                        "driver_email": driver_email
+                        
+                    })
 
-            reply = {"ok": True, "bookings": bookings}
-            conn.send(json.dumps(reply).encode("utf-8"))
+                reply = {
+                    "ok": True,
+                    "bookings": bookings
+                }
+                conn.send(json.dumps(reply).encode("utf-8"))
+
+            else:
+                email = message.get("email", "")
+                print("MyBookings requested for", email)
+
+                cursor.execute("""
+                    SELECT b.booking_id,
+                        b.ride_id,
+                        b.origin,
+                        b.destination,
+                        b.date,
+                        b.time,
+                        b.status,
+                        u.FirstName,
+                        COALESCE(r.rating, 0) AS rating,
+                        b.passenger_email
+                    FROM bookings b
+                    JOIN drivers    d ON d.Email = b.driver_email
+                    JOIN usersbyname u ON u.Email = d.Email
+                    LEFT JOIN ratings r ON r.Email = d.Email
+                    WHERE b.driver_email = :email
+                """, {"email": email})
+                rows = cursor.fetchall()
+
+                bookings = []
+                for row in rows:
+                    (booking_id, ride_id, origin, destination,
+                    date, time_str, status, driver_first_name, driver_rating, passenger_email) = row
+
+                    bookings.append({
+                        "booking_id": booking_id,
+                        "ride_id": ride_id,
+                        "status": status,
+                        "origin": origin,
+                        "destination": destination,
+                        "date": date,
+                        "time": time_str,
+                        "driver_first_name": driver_first_name,
+                        "driver_rating": float(driver_rating),
+                        "passenger_email": passenger_email
+                        
+                    })
+
+                reply = {
+                    "ok": True,
+                    "bookings": bookings
+                }
+                conn.send(json.dumps(reply).encode("utf-8"))
+
 
 
         elif message["Purpose"] == "RequestBooking":
@@ -473,6 +528,55 @@ def handle_client(conn, addr):
                 "email": passenger_email,
                 "bid": booking_id
             })
+
+            #3) Notify the driver that their ride was confirmed
+            cursor.execute("""
+                SELECT driver_email FROM bookings 
+                WHERE booking_id = :bid
+            """, {"bid": booking_id})
+            driver_result = cursor.fetchone()
+
+            if driver_result:
+                driver_email = driver_result[0]
+                
+                # Check if driver is online
+                if driver_email in connected_drivers:
+                    try:
+                        confirmation_msg = {
+                            "Purpose": "RideConfirmed",
+                            "booking_id": booking_id,
+                            "passenger_email": passenger_email
+                        }
+                        connected_drivers[driver_email].send(json.dumps(confirmation_msg).encode('utf-8'))
+                        print(f"✅ Sent ride confirmation to driver {driver_email}")
+                    except Exception as e:
+                        print(f"Failed to notify driver {driver_email}: {e}")
+            
+            # 4) ✅ Notify all OTHER drivers that their ride was cancelled
+            cursor.execute("""
+                SELECT driver_email, booking_id 
+                FROM bookings 
+                WHERE passenger_email = :email 
+                AND booking_id != :confirmed_bid
+                AND status = 'cancelled'
+            """, {"email": passenger_email, "confirmed_bid": booking_id})
+
+            cancelled_drivers = cursor.fetchall()
+
+            for cancelled_driver_email, cancelled_booking_id in cancelled_drivers:
+                if cancelled_driver_email in connected_drivers:
+                    try:
+                        cancellation_msg = {
+                            "Purpose": "RideCancelled",
+                            "booking_id": cancelled_booking_id,
+                            "driver_email": cancelled_driver_email,
+                            "reason": "Passenger selected another driver"
+                        }
+                        connected_drivers[cancelled_driver_email].send(json.dumps(cancellation_msg).encode('utf-8'))
+                        print(f"❌ Sent cancellation to driver {cancelled_driver_email}")
+                    except Exception as e:
+                        print(f"Failed to notify driver {cancelled_driver_email}: {e}")
+########################################################################################ABOVE
 
             db.commit()
 
@@ -507,22 +611,106 @@ def handle_client(conn, addr):
             }
             conn.send(json.dumps(reply).encode("utf-8"))
 
-        elif message['Purpose']=='Rating':
 
-            a=message['Email']
-            cursor.execute("""SELECT Password FROM rating WHERE Email = :val""", {"val": a})           
-            b=cursor.fetchone()
-            c=(b+int(message['Rating']))/2
-            d=message['Peer email']
-            cursor.execute("INSERT INTO rating values(?,?)",(a,c))
-            cursor.execute("""INSERT INTO ratingsbypeer values(?,?)""",(a,d,b))
+        elif message['Purpose'] == 'Rating':
+            print("Rating message:", message)
+
+            email = message.get('Email')
+            peer_email = message.get('Peer email')
+            try:
+                rating_val = float(message.get('Rating', 0))
+            except (TypeError, ValueError):
+                rating_val = 0.0
+
+            if not email or not peer_email:
+                reply = {
+                    "Purpose": "RatingUpdated",
+                    "ok": False,
+                    "error": "Missing Email or Peer email"
+                }
+                conn.send(json.dumps(reply).encode('utf-8'))
+                continue
+
+            # 1) Insert or update this peer's rating
+            cursor.execute("""
+                SELECT rating FROM ratingsbypeer
+                WHERE email = ? AND peer_email = ?
+            """, (email, peer_email))
+            row = cursor.fetchone()
+
+            if row is None:
+                # first time this peer rates this user
+                cursor.execute("""
+                    INSERT INTO ratingsbypeer (email, peer_email, rating)
+                    VALUES (?, ?, ?)
+                """, (email, peer_email, rating_val))
+            else:
+                # update old rating from this same peer
+                cursor.execute("""
+                    UPDATE ratingsbypeer
+                    SET rating = ?
+                    WHERE email = ? AND peer_email = ?
+                """, (rating_val, email, peer_email))
+
+            # 2) Recompute average rating from all peers
+            cursor.execute("""
+                SELECT AVG(rating) FROM ratingsbypeer
+                WHERE email = ?
+            """, (email,))
+            row = cursor.fetchone()
+            if row and row[0] is not None:
+                avg = float(row[0])
+            else:
+                avg = rating_val  # fallback if something weird
+
+            # 3) Store/overwrite in rating table
+            cursor.execute("DELETE FROM rating WHERE Email = ?", (email,))
+            cursor.execute(
+                "INSERT INTO rating (Email, averagerating) VALUES (?, ?)",
+                (email, avg)
+            )
+
+            db.commit()
+
+            # 4) Send a small JSON reply so clients don't hang
+            reply = {
+                "Purpose": "RatingUpdated",
+                "ok": True,
+                "average": avg,
+            }
+            conn.send(json.dumps(reply).encode('utf-8'))
 
 
-
-
-
-
-
+        elif message['Purpose'] == 'UpdateProfile':
+            email = message.get('Email', '')
+            first_name = message.get('FirstName', '')
+            last_name = message.get('LastName', '')
+            about_me = message.get('AboutMe', '')
+            
+            print(f"Updating profile for {email}")
+            
+            try:
+                # Update name in usersbyname table
+                cursor.execute("""
+                    UPDATE usersbyname 
+                    SET FirstName = ?, LastName = ?
+                    WHERE Email = ?
+                """, (first_name, last_name, email))
+                
+                # Update about me in accountinfo table
+                cursor.execute("""
+                    UPDATE accountinfo 
+                    SET AboutMe = ?
+                    WHERE Email = ?
+                """, (about_me, email))
+                
+                db.commit()
+                conn.send("Profile updated".encode('utf-8'))
+                print(f"Profile updated successfully for {email}")
+                
+            except Exception as e:
+                print(f"Error updating profile: {e}")
+                conn.send(f"Error: {str(e)}".encode('utf-8'))
 
             
 

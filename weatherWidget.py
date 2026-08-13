@@ -29,7 +29,7 @@ LOCAL_COORDS = {
     "Batroun": (34.2550, 35.6581),
     "Jbeil": (34.1230, 35.6518),
     "Nabatieh": (33.3789, 35.4839),
-    "Beqaa": (33.8500, 35.9000),  # broad region; adjust if needed
+    "Beqaa": (33.8500, 35.9000), 
     "Sanayeh": (33.8886, 35.4899),
     "Verdun": (33.8859, 35.4856),
     "Salim Salam": (33.8794, 35.4952),

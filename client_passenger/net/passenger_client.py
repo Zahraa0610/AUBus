@@ -158,3 +158,23 @@ class PassengerClient:
         print("request_chat_info worked:", reply)
         return reply
 
+    def rating(self, my_email, peer_email, selected):
+        parts = selected.split()
+        try:
+            numeric_rating = float(parts[-1])
+        except Exception:
+            numeric_rating = 0.0
+
+        payload = {
+            "Purpose": "Rating",
+            "Email": my_email,
+            "Peer email": peer_email,
+            "Rating": numeric_rating,
+        }
+
+        print("Sending rating payload:", payload)
+
+        reply = self._send_recv(payload)
+        print("Rating reply from server:", reply)
+        return reply
+
