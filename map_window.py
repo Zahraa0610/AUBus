@@ -6,7 +6,12 @@ from PyQt5.QtCore import QUrl
 from PyQt5.QtGui import QFont
 import urllib.parse
 
+import os
+from dotenv import load_dotenv
 
+load_dotenv()
+
+GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY")
 class MapWindow(QWidget):
     """Simple map window that shows the route"""
     
@@ -80,7 +85,7 @@ class MapWindow(QWidget):
         </head>
         <body>
             <iframe
-                src="https://www.google.com/maps/embed/v1/directions?key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8&origin={origin_encoded}&destination={dest_encoded}&language=en"
+                src="https://www.google.com/maps/embed/v1/directions?key={GOOGLE_MAPS_API_KEY}&origin={origin_encoded}&destination={dest_encoded}&language=en"
                 allowfullscreen>
             </iframe>
         </body>
